@@ -232,6 +232,20 @@ static size_t gpuFree() {
     return (size_t)1 << 40;
 #endif
 }
+#ifdef __vita__
+// vitaGL llena toda la VRAM antes de usar la RAM: con muchas paginas quedaba menos de 1 MB (sospechosa de los GPUCRASH). Mientras se sube
+// una pagina se le niega la VRAM si dejaria menos de este margen, y vitaGL pasa el mismo a la RAM. Si la RAM anda justa, como antes.
+static constexpr size_t kVramMargen = 12u * 1024 * 1024, kRamMinima = 8u * 1024 * 1024;
+static bool gSubiendoPagina = false; static int gPaginasRam = 0;
+extern "C" void* __real_vgl_memalign(size_t align, size_t size, int type);
+extern "C" void* __wrap_vgl_memalign(size_t align, size_t size, int type) {
+    if (gSubiendoPagina && type == VGL_MEM_VRAM && vglMemFree(VGL_MEM_VRAM) < size + kVramMargen && vglMemFree(VGL_MEM_RAM) > size + kRamMinima) {
+        if (!gPaginasRam++) gfxLog("[gfx] margen de VRAM: las paginas siguientes van a la RAM%c", 10);
+        return nullptr;
+    }
+    return __real_vgl_memalign(align, size, type);
+}
+#endif
 static constexpr size_t kGpuReserve = 24u * 1024 * 1024; // para buffers de vertices, framebuffers, fuentes...
 // deja sitio para 'need' bytes expulsando paginas viejas (vitaGL libera de forma diferida: se cuenta lo expulsado)
 static void makeRoom(size_t need, const Tex* keep) {
@@ -313,7 +327,13 @@ static bool uploadVdx(const std::string& path, const uint32_t hdr[8], std::vecto
     size_t vb = 0, rb = 0, pb = 0;
 #endif
     GLuint id; glGenTextures(1, &id); texParams(id);
+#ifdef __vita__
+    gSubiendoPagina = true;
+#endif
     glCompressedTexImage2D(GL_TEXTURE_2D, 0, (GLenum)hdr[5], (GLsizei)hdr[1], (GLsizei)hdr[2], 0, (GLsizei)hdr[6], buf.data());
+#ifdef __vita__
+    gSubiendoPagina = false;
+#endif
 #ifdef __vita__
     // vitaGL copia las texturas DXT a un bufer intermedio y las pasa a la GPU de forma asincrona: sin esperar, algunas
     // paginas quedaban vacias (retratos de Wyatt y Vladyn en la seleccion de personaje, pagina 59), segun el momento.

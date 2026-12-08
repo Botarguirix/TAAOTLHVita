@@ -32,7 +32,7 @@ set(CORE_SRC
     src/vsd.cpp src/vm.cpp src/runtime.cpp
     src/fn_core.cpp src/fn_draw.cpp src/fn_audio.cpp src/particles.cpp
     src/gfx.cpp src/audio.cpp src/bgio.cpp
-    src/convert.cpp src/convert_vsd.cpp src/stbimpl.cpp src/debugtour.cpp src/lang.cpp src/bossrush.cpp src/logros.cpp src/vaot.cpp
+    src/convert.cpp src/convert_vsd.cpp src/stbimpl.cpp src/debugtour.cpp src/lang.cpp src/bossrush.cpp src/logros.cpp src/logros_aqua.cpp src/vaot.cpp
     src/yyc_nulo.cpp src/fn_momo.cpp src/fn_aqua.cpp src/trucos_aqua.cpp)
 
 # vsdinfo: herramienta de volcado (sin dependencias)
@@ -61,7 +61,7 @@ if(VITA)
     target_compile_options(vsvita PRIVATE -O3 -Wall -Wno-unused-function -fno-fast-math -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables)   # sin tablas de desenrollado: vita-elf-create (SDK 2026-08) se cae con mas de ~4958 entradas .ARM.exidx
     # vita-elf-create pone ~4 KB de datos suyos entre el codigo y los datos (alineados a 64 KB): si el codigo acaba justo antes de ese
     # limite no caben, y falla o se cae (0xC0000005) segun el tamano del programa. El script de enlazado del SDK deja reservar el hueco.
-    target_link_options(vsvita PRIVATE -Wl,--defsym=__sce_headroom=0x2000)
+    target_link_options(vsvita PRIVATE -Wl,--defsym=__sce_headroom=0x2000 -Wl,--wrap=vgl_memalign)   # vgl_memalign: gfx.cpp, margen de VRAM
     target_link_libraries(vsvita PRIVATE
         vitaGL vitashark SceShaccCgExt mathneon taihen_stub SceShaccCg_stub
         vorbisfile vorbis ogg z

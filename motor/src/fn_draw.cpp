@@ -213,7 +213,7 @@ static bool ttfOpen(const std::string& ruta, float px, float& ascent, float& lin
     gTtfEsc = stbtt_ScaleForPixelHeight(&gTtfInfo, px);
     int x0, y0 = 0, x1, y1 = 0, aw = 0, lsb; stbtt_GetCodepointBox(&gTtfInfo, 'H', &x0, &y0, &x1, &y1); stbtt_GetCodepointHMetrics(&gTtfInfo, 'n', &aw, &lsb);
     // mismo alto de mayusculas que las del sistema, sin que las letras anchas pasen del ancho de la original
-    ascent = y1 * gTtfEsc; lineH = std::max(y1 * gTtfEsc / 0.64f, aw * gTtfEsc / 0.62f);
+    ascent = y1 * gTtfEsc; lineH = std::max(y1 * gTtfEsc / 0.64f, aw * gTtfEsc / 0.57f);
     return lineH > 0;
 }
 static bool ttfGlyph(uint32_t cp, std::vector<uint8_t>& alpha, int& w, int& h, int& xoff, int& yoff, float& adv) {

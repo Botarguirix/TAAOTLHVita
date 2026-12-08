@@ -13,6 +13,7 @@ extern void (*gOverlayHook)(Game&); extern bool (*gChoqueVeto)(Game&, int, int);
 extern uint64_t gGeomEpoch; void geomTouchObj(int obj);
 void modsGuardar(); void langApply(Game& g, int lang);
 int letraTotal(); std::string letraNombre(int i);   // fn_draw.cpp
+bool logrosMando(Game& g, uint32_t pr); void logrosAbre(Game& g); std::string logrosFila(Game& g); void logrosDibuja(Game& g); bool logrosAvisoHay(); void logrosAvisoDibuja(Game& g);   // logros_aqua.cpp
 void overlayBegin(Game& g); void overlaySize(int& w, int& h);
 void overlayRect(float x1, float y1, float x2, float y2, uint32_t bgr, float alpha);
 void overlayText(Game& g, double x, double y, const std::string& s, double scale, uint32_t bgr, double alpha);
@@ -35,7 +36,7 @@ const Jefe kJefes[] = {   // en el orden del juego
     {"osiris", "Osiris (escena final)", "room_osiris", 2208, 1088, nullptr},
 };
 const int kNJ = (int)(sizeof kJefes / sizeof *kJefes);
-std::string gDir; bool gDios = false, gArmas = false, gAbierto = false, gSuelta = false; int gSel = 0, gJ = 0, gS = 0, gRep = 0; uint32_t gAntes = 0;
+std::string gDir; bool gDios = false, gArmas = false, gAbierto = false, gSuelta = false, gVeLogros = false; int gSel = 0, gJ = 0, gS = 0, gRep = 0; uint32_t gAntes = 0;
 std::vector<int> gSalas; int gDestino = -1, gDx = 0, gDy = 0, gLlegada = 0; std::string gAviso; int gAvisoT = 0;
 int gTurno = -1, gDura = 0, gDesde = 0; std::vector<int> gCola; size_t gMaxPart = 0;
 enum { T_DIOS, T_ARMAS, T_JEFE, T_SALA, T_LETRA, T_CERRAR, T_N };
@@ -84,9 +85,12 @@ void coloca(Game& g, Instance* p) {
 }
 void dibuja(Game& g) {
     if (gAvisoT > 0) gAvisoT--;
-    if (!gAbierto && gAvisoT <= 0) return;
+    const bool logro = !gAbierto && logrosAvisoHay();
+    if (!gAbierto && gAvisoT <= 0 && !logro) return;
     overlayBegin(g); int W, H; overlaySize(W, H);
     gfx::setCamera(0, 0, 960, 544, 0, 0, W, H, 0); W = 960; H = 544;   // la ventana del juego mide 1920x1088: en sus coordenadas el menu salia a la mitad
+    if (gAbierto && gVeLogros) { logrosDibuja(g); return; }
+    if (logro) logrosAvisoDibuja(g);
     if (gAbierto) {
         float x0 = W * 0.5f - 450, y0 = H * 0.5f - 255, x1 = W * 0.5f + 450, y1 = H * 0.5f + 255;
         overlayRect(0, 0, (float)W, (float)H, 0, 0.45f); overlayRect(x0, y0, x1, y1, 0x201010, 0.94f); overlayRect(x0, y0, x1, y0 + 3, 0x00CCFF, 1);
@@ -96,7 +100,7 @@ void dibuja(Game& g) {
                               "Ir a sala: < " + s + " >  " + std::to_string(gS + 1) + "/" + std::to_string(gSalas.size()), std::string("Letra del juego: < ") + letraNombre(gMods.font) + " >", "Cerrar"};
         for (int k = 0; k < T_N; k++) { float y = y0 + 82 + k * 60; if (k == gSel) overlayRect(x0 + 12, y - 4, x1 - 12, y + 52, 0x604020, 0.95f); overlayText(g, x0 + 30, y, t[k], 0.82, k == gSel ? 0x00E0FF : 0xFFFFFF, 1); }
         overlayText(g, x0 + 28, y1 - 48, "\x11 elegir   \x1B \x1C cambiar   \x15 \x16 de 10 en 10   \x12 cerrar", 0.62, 0xB0B0B0, 1);
-    } else { overlayRect(0, H - 50.f, (float)W, (float)H, 0, 0.7f); overlayText(g, 16, H - 46.0, gAviso, 0.7, 0xFFFFFF, 1); }
+    } else if (gAvisoT > 0) { overlayRect(0, H - 50.f, (float)W, (float)H, 0, 0.7f); overlayText(g, 16, H - 46.0, gAviso, 0.7, 0xFFFFFF, 1); }
 }
 } // namespace
 
@@ -134,6 +138,7 @@ bool trucosMando(Game& g, uint32_t b) {
     }
     if (b & 15) gRep++; else gRep = 0;
     if (gRep > 24 && gRep % 5 == 0) pr |= b & 12;
+    if (gVeLogros) { if (!logrosMando(g, pr)) { gVeLogros = gAbierto = false; gSuelta = true; } return true; }
     if (pr & 1) gSel = (gSel + T_N - 1) % T_N;
     if (pr & 2) gSel = (gSel + 1) % T_N;
     int d = (pr & 8 ? 1 : 0) - (pr & 4 ? 1 : 0) + (gSel == T_SALA ? (pr & 256 ? 10 : 0) - (pr & 128 ? 10 : 0) : 0), ns = (int)gSalas.size();
@@ -174,6 +179,36 @@ static void menuIdioma(Game& g) {
     gMods.lang = s == 2; langApply(g, gMods.lang); modsGuardar();
     if (s == 2) { pon(g, t, "gp_selection", Value(0.0)); repone = true; }
 }
+// Fila [Logros] en el menu principal (antes de Salir) y en la pausa (tras el mapa). Los menus del juego son listas con puestos fijos: se
+// desplazan los textos desde el nuevo puesto y, al pulsar X en uno desplazado, se le presenta al juego el puesto que conoce.
+static void menuLogros(Game& g) {   // justo antes de leer el mando
+    struct M { const char *sala, *ctl, *modo, *filas, *texto, *marca, *hay; int nuevo, n; int corre; };
+    static M ms[] = {{"room_title", "obj_title_screen_controller", "menu_mode", "menu_alts", "menu_alt", "menu_alt_selected", "menu_alt_available", 5, 5, 0},
+                     {"room_pause", "obj_room_controller", "pm_mode", "pm_options", "pm_text", "pm_selected", nullptr, 2, 3, 0}};
+    static bool antes = false; const bool x = g.in.gpBtn[0], pulsa = x && !antes; antes = x;
+    if (g.room < 0) return;
+    for (M& m : ms) {
+        Instance* t = nullptr; if (g.d.rooms[g.room].name == m.sala) { int o = obj(g, m.ctl); if (o >= 0) t = g.firstOf(o); }
+        if (!t) { m.corre = 0; continue; }
+        if (m.corre && --m.corre == 0) pon(g, t, "gp_selection", Value(lee(g, t, "gp_selection") + 1));   // lo presentado al juego, de vuelta a su sitio
+        const int vm = var(g, m.modo), vt = var(g, m.texto); if (vm < 0 || vt < 0) return;
+        Ctx c{t, t}; Value v; g.vmRead(c, -1, vm, false, 0, 0, v); if (v.toString() != "menu") return;
+        g.vmRead(c, -1, vt, true, 0, m.nuevo, v); const std::string fila = logrosFila(g), es = v.toString();
+        if (es != fila) {
+            if (es != "[Logros]" && es != "[Erfolge]" && es != "[Achievements]")
+                for (int k = m.n; k >= m.nuevo; k--) { g.vmRead(c, -1, vt, true, 0, k, v); pon(g, t, m.texto, v, k + 1); pon(g, t, m.marca, Value(0.0), k + 1); if (m.hay) pon(g, t, m.hay, Value(1.0), k + 1); }
+            pon(g, t, m.texto, Value::str(fila), m.nuevo);
+        }
+        pon(g, t, m.filas, Value(m.n + 1.0));
+        if (x && !pulsa && (int)lee(g, t, "gp_selection") == m.nuevo) g.in.gpBtn[0] = false;   // X aun pulsado al volver: para el juego ese puesto es otro (en el titulo, Salir)
+        if (!pulsa) return;
+        g.in.gpAxis[1] = 0;   // que el cursor no se mueva en el mismo paso: caeria en otro puesto (Salir)
+        const int s = (int)lee(g, t, "gp_selection");
+        if (s == m.nuevo) { for (bool& b : g.in.gpBtn) b = false; antes = true; gAbierto = gVeLogros = true; logrosAbre(g); }
+        else if (s > m.nuevo) { pon(g, t, "gp_selection", Value(s - 1.0)); m.corre = 1; }
+        return;
+    }
+}
 void trucosPaso(Game& g) {   // despues de leer el mando y antes del paso del juego
     menuIdioma(g);
     Instance* p = sub(g); if (!p) return;
@@ -197,6 +232,7 @@ void trucosPaso(Game& g) {   // despues de leer el mando y antes del paso del ju
     if (t >= gDura * 60) { logf("[jefes] fin de %s: maximo de particulas %d\n", gCola[gTurno] >= 1000 ? g.d.rooms[gSalas[gCola[gTurno] - 1000]].name.c_str() : kJefes[gCola[gTurno]].id, (int)gMaxPart); gDesde = 0; if (++gTurno >= (int)gCola.size()) { gTurno = -1; logf("[jefes] recorrido terminado\n"); } return; }
 }
 void trucosPiloto(Game& g) {   // antes de inputBeginFrame: apunta al enemigo mas cercano, carga y suelta, se mueve un poco y acepta textos
+    menuLogros(g);
     Instance* p = sub(g); if (!p || gTurno < 0 || !gDesde) return;
     int t = g.frame - gDesde; g.in.gpConnected = true; for (bool& x : g.in.gpBtn) x = false;
     int oe = obj(g, "obj_enemy"); Instance* e = nullptr; double md = 1e18;

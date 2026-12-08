@@ -383,6 +383,10 @@ void logroScreenDraw(Game& g, Instance* self) {
     g.drawHalign = ha; g.drawValign = va;
 }
 
+// Aquatic (logros_aqua.cpp)
+bool logroTiene(const std::string& id) { load(); auto it = gHave.find(id); return it != gHave.end() && it->second; }
+int logroStat(const std::string& k) { load(); auto it = gStats.find(k); return it != gStats.end() ? it->second : 0; }
+bool logroAvisoSaca(std::string& id) { if (gToastQueue.empty()) return false; id = gToastQueue.front().id; gToastQueue.erase(gToastQueue.begin()); return true; }
 VS_FN(steam_initialised) { static const bool off = std::getenv("VS_NOSTEAM") != nullptr; return Value(off ? 0.0 : 1.0); }   // VS_NOSTEAM: pruebas
 VS_FN(steam_stats_ready) { return Value(1.0); }
 VS_FN(steam_get_achievement) { load(); auto it = gHave.find(a[0].toString()); return Value(it != gHave.end() && it->second ? 1.0 : 0.0); }

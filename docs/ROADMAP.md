@@ -4,7 +4,7 @@ Actualizado: 2026-12-07. Objetivo: juego completo, fiel al original y a 60 fps.
 
 ✅ visto en la Vita · 🖥️ visto solo en PC · 🔧 a medias · ⬜ pendiente · 👤 le toca al usuario
 
-**Ahora:** jefes a 60 fps sólidos (2.3). **Lo siguiente:** terminar de medir los jefes en la Vita y jugar con los botones de la consola (3.1). La intro puede quedarse por debajo de 60.
+**Ahora:** error de GPU, que ha vuelto (ver debajo de la tabla de jefes). **Lo siguiente:** liberar memoria de vídeo, pasadas largas y jugar con los botones de la consola (3.1). La intro puede quedarse por debajo de 60.
 
 ## Fase 1. Que arranque y se vea bien
 
@@ -37,7 +37,7 @@ Pruebas automáticas de 40 s por jefe en la Vita, con modo dios, a 444/222 MHz y
 | The Worm | 50 (21) | 60 (60) |
 | The Fathers | 59 (57), a medio optimizar | 60 (57) |
 | The Tranquil | 54 (31) | 60 (55) |
-| The Forgotten One | 51 (32) | 58 (53); después se bajó más el tope, sin medir |
+| The Forgotten One | 51 (32) | 60 (60) |
 | The False Light | 58 (51), a medio optimizar | 60 (50 un segundo) |
 | The Chain Gang | 60 (56), a medio optimizar | 60 (60), dos veces |
 | The Defiler | 55 (31) | 60 (56) |
@@ -46,13 +46,13 @@ Pruebas automáticas de 40 s por jefe en la Vita, con modo dios, a 444/222 MHz y
 | The Heart of the City | 60 (56), a medio optimizar | 60 (60) |
 | The Guardian, primera parte | 60 (54) | 60 (60) |
 | The Guardian, segunda parte (último combate) | 57 (42) | 60 (55) |
-| Osiris (escena final de texto) | 41 (41), a medio optimizar | sin medir |
+| Osiris (escena final de texto) | 41 (41), a medio optimizar | 60 (60) durante unos 50 s; luego, error de GPU |
 
 Recortes: partículas agrupadas por textura, tope de partículas (a partir de 1000 se crean menos) y capa de luces a un cuarto de resolución.
 
-**Error de GPU (7-12-2026).** Dos volcados `GPUCRASH`: uno en The Chain Gang y otro a los pocos segundos de abrir el juego. Los volcados no dan la causa. Sospechosa: la capa de luces reducida, que se guardaba a 275x250; las tres pasadas con ese tamaño dieron dos errores y las anteriores, ninguno. Ahora se guarda a 288x256 (lados múltiplos de 32): 6 combates de 60 s seguidos en la Vita sin error. No es prueba definitiva; vigilarlo en sesiones largas. Si vuelve, crear `save/luzentera` (capa completa) y comparar.
+**Error de GPU (7-12-2026).** Dos volcados `GPUCRASH`: uno en The Chain Gang y otro a los pocos segundos de abrir el juego. Los volcados no dan la causa. Sospechosa: la capa de luces reducida, que se guardaba a 275x250; las tres pasadas con ese tamaño dieron dos errores y las anteriores, ninguno. Se cambió a 288x256 (lados múltiplos de 32): 6 combates de 60 s seguidos sin error, pero **ha vuelto** el 7-12 a las 22:10 en Osiris, con 50 s de escena (copia del volcado y registro en `work/vita/s3`). Ese cambio no basta. Quedaba menos de 1 MB de VRAM, aunque otra pasada aguantó con 0,3 MB. La prueba anterior de Osiris duraba menos, así que también puede ser algo que pasa en ese punto de la escena. Después, 4 pasadas más (unos 14 minutos en total; una con `save/luzentera` y otra con unas 100 capturas) sin error: no se ha podido repetir, así que la causa sigue sin saberse. No parece un punto fijo de Osiris ni las capturas del agente. `luzentera` no sirve como arreglo: Osiris baja a 41 fps y The Forgotten One a 54. Siguiente paso: liberar VRAM (queda menos de 1 MB con la capa reducida) y pasadas largas.
 
-Los cinco jefes medidos en esa pasada fueron de 60 s. Falta Osiris y repetir The Forgotten One.
+The Forgotten One, Osiris y los cinco jefes de la pasada sin error se midieron con 60 s.
 
 ## Fase 3. Que se pueda jugar
 
@@ -63,8 +63,8 @@ Los cinco jefes medidos en esa pasada fueron de 60 s. Falta Osiris y repetir The
 | 3.3 | Guardar y Continue: funcionan en PC. En la Vita se creó el archivo de partida, pero falta probar Continue | 🔧 |
 | 3.4 | Decidir los botones definitivos (hoy izquierda y derecha de la cruceta hacen de L1 y R1) | 🔧 👤 |
 | 3.5 | Revisar música y efectos de oído, incluidas las músicas de jefe con entrada y bucle | ⬜ 👤 |
-| 3.6 | Textos legibles en la pantalla de la Vita. Cinco letras a elegir en el menú TRUCOS: Original, Negrita, Normal, Estrecha y Con remates. Además, cada `.ttf` de `ux0:data/aquatic/fuentes` (hasta 2 MB) sale como una letra más | 🖥️ |
-| 3.7 | Español en el menú de idioma del juego. Los nombres de los jefes se quedan en inglés. Vistos: menús, HUD, guardado, una holocinta, una mejora de arma, un jefe y Osiris. Falta repasar el resto jugando (`vsrunner.log` anota "[idioma] sin traducir") | 🖥️ |
+| 3.6 | Textos legibles en la pantalla de la Vita. Cinco letras a elegir en el menú TRUCOS: Original, Negrita, Normal, Estrecha y Con remates. Además, cada `.ttf` de `ux0:data/aquatic/fuentes` (hasta 2 MB) sale como una letra más. Las 5 y las 15 del paquete, vistas en la Vita en el menú TRUCOS. Fallo: «Estrecha» sale igual que «Normal» (la consola da la misma fuente). Falta leerlas jugando | 🔧 |
+| 3.7 | Español en el menú de idioma del juego. Los nombres de los jefes se quedan en inglés. Vistos: menús, HUD, guardado, una holocinta, una mejora de arma, un jefe y Osiris. En la Vita, vistos el menú de idioma y el título. Falta repasar el resto jugando (`vsrunner.log` anota "[idioma] sin traducir") | 🖥️ |
 | 3.8 | Botones de la Vita en los textos, en lugar de los de Xbox, en los tres idiomas. El alemán no se ha mirado en pantalla | 🖥️ |
 
 ## Fase 4. Jefes
@@ -77,7 +77,7 @@ Terminado cuando cada combate se juega de principio a fin en la Vita: ataques, m
 | 4.2 | `room_lobster` volvía sola a `room_surface`: era la muerte del jugador | ✅ |
 | 4.3 | `mp_potential_step` (pulpo) y `collision_circle` (grossboss): pasar de aproximadas a fieles. `collision_circle` y `mp_potential_step_object` (The Experiment) se ejecutan sin errores en PC; `mp_potential_step` usa el mismo código, pero no llegó a ejecutarse en la prueba | 🖥️ |
 | 4.4 | Los 11 jefes de la tabla, jugados de principio a fin | ⬜ |
-| 4.5 | Menú TRUCOS (SELECT + L + R): modo dios, todas las armas, ir a un jefe o a una sala. En la Vita solo se ha visto el modo dios y el salto a jefes en las pruebas automáticas; falta abrir el menú con los botones. Ahora ocupa casi toda la pantalla (antes salía a la mitad de tamaño) y también se abre en el título | 🖥️ |
+| 4.5 | Menú TRUCOS (SELECT + L + R): modo dios, todas las armas, ir a un jefe o a una sala. En la Vita solo se ha visto el modo dios y el salto a jefes en las pruebas automáticas; el menú se abre con SELECT + L + R (botones enviados por el agente). Ahora ocupa casi toda la pantalla (antes salía a la mitad de tamaño) y también se abre en el título | 🖥️ |
 | 4.6 | El juego se cerraba en The Heart of the City (dos piezas se destruían la una a la otra sin fin) | 🖥️ |
 | 4.7 | Franja sin oscurecer cuando la vista se aleja (The Forgotten One, The Defiler, The Guardian). El primer arreglo no bastó en la Vita; el segundo solo se ha visto en PC | 🖥️ |
 
@@ -97,10 +97,28 @@ Terminado cuando cada combate se juega de principio a fin en la Vita: ataques, m
 | # | Tarea | Estado |
 |---|---|---|
 | 6.1 | Icono y LiveArea; quitar el contador de fps y los menús de prueba | ⬜ |
-| 6.2 | Logros: decidir si se guardan en la consola | ⬜ 👤 |
+| 6.2 | Los 21 logros de Steam, con sus imágenes: se guardan en `save/logros.ini`, aviso al conseguir uno y pantalla en la fila [Logros] del menú principal y de la pausa, con la letra del juego (español, inglés y alemán; el alemán no se ha mirado). Iconos y textos: `tools/logros_iconos.py` (no van en git) | 🖥️ |
 | 6.3 | Instrucciones para preparar los datos desde una copia propia del juego | ⬜ |
 | 6.4 | Revisión de privacidad y licencias; primer commit y repositorio. Faltan la licencia y un README completo | 🔧 👤 |
 | 6.5 | Publicar solo el código: nada del juego va incluido | ⬜ 👤 |
+
+### Logros
+
+9 visibles y 12 ocultos en la [página de Steam](https://steamcommunity.com/stats/401360/achievements). Identificadores y descripciones, comprobados con esa página.
+
+| Logro | Cómo se consigue |
+|---|---|
+| `ACH_WIN` | Terminar el juego |
+| `ACH_FISH_KILLER` | Matar 100 peces |
+| `ACH_AUDIOLOGS` | Leer todas las holocintas |
+| `ACH_ALL_UPGRADES` | Encontrar todas las mejoras |
+| `ACH_HARDCORE_UNLOCK` | Desbloquear el modo Hardcore |
+| `ACH_HARDCORE_WIN` | Terminar el modo Hardcore |
+| `ACH_SADIST` | Incapacitar a The Tranquil |
+| `ACH_BOSSRUSH` | Terminar el Boss Rush |
+| `ACH_POSSIMPIBLE` | Terminar sin cajas de mejora |
+| 11 de jefes (ocultos): `ACH_WORM`, `ACH_SEAHORSES`, `ACH_OCTOPUS`, `ACH_ZOMBIE`, `ACH_ANGLER`, `ACH_HAMMERHEADS`, `ACH_LOBSTER`, `ACH_GROSS`, `ACH_BLOODRAY`, `ACH_FLOWER`, `ACH_IRONJELLY` | Vencer a cada jefe |
+| `ACH_EXTINCTION` (oculto) | Morir |
 
 ## Orden recomendado
 
