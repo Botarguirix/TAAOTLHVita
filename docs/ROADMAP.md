@@ -44,11 +44,11 @@ Pruebas automáticas de 40 s por jefe en la Vita, con modo dios, a 444/222 MHz y
 | The Parasite | 55 (52), a medio optimizar | 60 (60) |
 | The Experiment | 46 (18) | 60 (55); un segundo a 52 al disparar el láser |
 | The Heart of the City | 60 (56), a medio optimizar | 60 (60) |
-| The Guardian, primera parte | 60 (54) | 60 (60) |
-| The Guardian, segunda parte (último combate) | 57 (42) | 60 (55) |
+| The Guardian, primera parte | 60 (54) | 60 (60) en 65 s, salvo dos segundos a 57 al empezar (8-12) |
+| The Guardian, segunda parte (último combate) | 57 (42) | 60 (59) en 173 s, también con 806 instancias; carga al entrar aparte y un segundo a 58 (8-12) |
 | Osiris (escena final de texto) | 41 (41), a medio optimizar | 60 (60) durante unos 50 s; luego, error de GPU |
 
-Recortes: partículas agrupadas por textura, tope de partículas (a partir de 1000 se crean menos) y capa de luces a un cuarto de resolución.
+Recortes: partículas agrupadas por textura, tope de partículas (a partir de 1000 se crean menos) y capa de luces a un cuarto de resolución. **8-12, The Guardian:** el audio ya no cierra archivos con el candado cogido (congelaba hasta 200 ms tras las explosiones) y los `.ogg` cortos quedan en memoria; los brazos y las nubes de veneno van escritos a mano en `work/motor/guardian.cpp`, que no va en git por reproducir scripts del juego (1.300 huellas idénticas en PC).
 
 **Error de GPU (7-12-2026).** Dos volcados `GPUCRASH`: uno en The Chain Gang y otro a los pocos segundos de abrir el juego. Los volcados no dan la causa. Sospechosa: la capa de luces reducida, que se guardaba a 275x250; las tres pasadas con ese tamaño dieron dos errores y las anteriores, ninguno. Se cambió a 288x256 (lados múltiplos de 32): 6 combates de 60 s seguidos sin error, pero **ha vuelto** el 7-12 a las 22:10 en Osiris, con 50 s de escena (copia del volcado y registro en `work/vita/s3`). Ese cambio no basta. Quedaba menos de 1 MB de VRAM, aunque otra pasada aguantó con 0,3 MB. La prueba anterior de Osiris duraba menos, así que también puede ser algo que pasa en ese punto de la escena. Después, 4 pasadas más (unos 14 minutos en total; una con `save/luzentera` y otra con unas 100 capturas) sin error: no se ha podido repetir, así que la causa sigue sin saberse. No parece un punto fijo de Osiris ni las capturas del agente. `luzentera` no sirve como arreglo: Osiris baja a 41 fps y The Forgotten One a 54. **8-12:** las texturas dejan un margen de VRAM (mínimo libre medido: 8,6 MB, antes menos de 1). Pasada de 45 minutos (jefes dos veces y las salas) sin error. Buena señal, pero no prueba que fuera la causa, porque antes tampoco se repetía a voluntad. Vigilarlo jugando.
 
@@ -96,7 +96,7 @@ Terminado cuando cada combate se juega de principio a fin en la Vita: ataques, m
 
 | # | Tarea | Estado |
 |---|---|---|
-| 6.1 | Icono y LiveArea; quitar el contador de fps y los menús de prueba | ⬜ |
+| 6.1 | Icono y LiveArea del paquete personal, con las imágenes del usuario (`tools/make_livearea_personal.py`): instalados en la Vita, falta que el usuario los mire. Pendiente: nombre definitivo (hoy «Prueba Aquatic»), quitar el contador de fps y los menús de prueba | 🔧 👤 |
 | 6.2 | Los 21 logros de Steam, con sus imágenes: se guardan en `save/logros.ini`, aviso al conseguir uno y pantalla en la fila [Logros] del menú principal y de la pausa, con la letra del juego (español, inglés y alemán; el alemán no se ha mirado). Iconos y textos: `tools/logros_iconos.py` (no van en git). Menús y pantalla, vistos en la Vita; falta ver allí el aviso | 🔧 |
 | 6.3 | Instrucciones para preparar los datos desde una copia propia del juego | ⬜ |
 | 6.4 | Revisión de privacidad y licencias; primer commit y repositorio. Faltan la licencia y un README completo | 🔧 👤 |

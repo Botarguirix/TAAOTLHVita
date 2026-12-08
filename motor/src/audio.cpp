@@ -1,4 +1,5 @@
 #include "audio.h"
+#include <chrono>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -34,7 +35,7 @@ struct Voice {
     // streaming
     OggVorbis_File vf; bool ogg = false; int oggCh = 2, oggRate = 44100;
     std::vector<int16_t> buf; size_t bufPos = 0; double frac = 0;
-    std::string path;
+    std::string path; long fileSize = 0;
 };
 
 // gMx protege gVoices (hilo de audio + hilo principal). Sin std::mutex/shared_ptr: en la Vita no son seguros (sysmutex.h)
@@ -97,6 +98,7 @@ static vs::SysSema& loadSema() { static vs::SysSema s; return s; }
 struct LoadJob { std::string path; Voice* ogg = nullptr; };   // ogg != nullptr: abrir ese ogg (la voz sigue viva: opening)
 static std::vector<LoadJob> gLoadQueue;  // protegido por loadMx
 static bool openOgg(Voice& v);
+static Pcm* decodeShortOgg(Voice& v);
 static bool gLoader = false;
 
 static void* loaderThread(void*) {
@@ -110,7 +112,14 @@ static void* loaderThread(void*) {
         if (job.ogg) {
             // el mezclador no toca la voz mientras pending/opening (nextFrame devuelve silencio)
             bool ok = openOgg(*job.ogg);
+            // efecto corto (explosiones...): entero a memoria; las siguientes veces suena desde gCache sin abrir el archivo
+            Pcm* corto = ok && !job.ogg->loop ? decodeShortOgg(*job.ogg) : nullptr;
             vs::SysLock lk(gMx);
+            if (corto) {
+                Pcm*& c = gCache[job.ogg->path];
+                if (c) delete corto; else c = corto;
+                c->lastUse = ++gUseTick; job.ogg->pcm = c;
+            }
             job.ogg->pending = false; job.ogg->opening = false;
             if (!ok) { job.ogg->done = true; vs::logf("[audio] no se pudo abrir %s\n", job.ogg->path.c_str()); }
             continue;
@@ -177,9 +186,24 @@ static bool openOgg(Voice& v) {
     if (!f) return false;
     std::setvbuf(f, nullptr, _IOFBF, 64 * 1024);
     ov_callbacks cb{oggRead, nullptr, oggClose, nullptr};
+    std::fseek(f, 0, SEEK_END); v.fileSize = std::ftell(f); std::rewind(f);
     if (ov_open_callbacks(f, &v.vf, nullptr, 0, cb) != 0) { std::fclose(f); return false; }
     vorbis_info* vi = ov_info(&v.vf, -1); v.oggCh = vi->channels; v.oggRate = (int)vi->rate; v.ogg = true;
     return true;
+}
+
+// Con la voz recien abierta (hilo cargador): si el ogg es pequeno lo decodifica entero, cierra el archivo y devuelve el pcm.
+static Pcm* decodeShortOgg(Voice& v) {
+    if (v.fileSize <= 0 || v.fileSize > 32 * 1024) return nullptr;
+    std::vector<int16_t> all; int16_t tmp[2048]; int bs; long got;
+    while ((got = ov_read(&v.vf, (char*)tmp, sizeof tmp, 0, 2, 1, &bs)) > 0) all.insert(all.end(), tmp, tmp + got / 2);
+    ov_clear(&v.vf); v.ogg = false;
+    Pcm* p = new (std::nothrow) Pcm();
+    if (p) p->data = (int16_t*)std::malloc(all.size() * 2 + 2);
+    if (!p || !p->data) { delete p; if (!openOgg(v)) v.done = true; return nullptr; }   // sin memoria: por flujo, como antes
+    if (!all.empty()) std::memcpy(p->data, all.data(), all.size() * 2);
+    p->samples = all.size(); p->ch = v.oggCh; p->rate = v.oggRate;
+    return p;
 }
 
 // Limite de voces (como los canales de GameMaker): si un efecto se repite sin parar (o hay muchisimos a la vez) la
@@ -195,6 +219,8 @@ int play(const std::string& path, bool isOgg, bool loop, float gain, float pitch
     auto v = std::make_unique<Voice>();
     v->loop = loop; v->gain = v->target = gain; v->pitch = pitch; v->tag = tag; v->path = path;
     // ogg: abrirlo (leer cabeceras de la tarjeta, 20-60 ms en la Vita) en el hilo cargador; suena en cuanto este
+    bool enMemoria = false;   // ogg corto ya decodificado
+    if (isOgg && !loop) { vs::SysLock lk(gMx); auto it = gCache.find(path); if (it != gCache.end() && it->second) { enMemoria = true; isOgg = false; } }
     if (isOgg) {
         bool started; { vs::SysLock lk(loadMx()); started = startLoader(); }
         if (started) {
@@ -210,8 +236,9 @@ int play(const std::string& path, bool isOgg, bool loop, float gain, float pitch
     }
     vs::SysLock lk(gMx);
     if (!isOgg) {
-        bool queued;
-        v->pcm = requestWav(path, queued);
+        bool queued = false;
+        if (enMemoria) { auto it = gCache.find(path); v->pcm = it != gCache.end() ? it->second : nullptr; if (v->pcm) it->second->lastUse = ++gUseTick; }
+        else v->pcm = requestWav(path, queued);
         if (queued) v->pending = true;
         else if (!v->pcm) return 0;   // fallo ya conocido
     }
@@ -222,23 +249,32 @@ int play(const std::string& path, bool isOgg, bool loop, float gain, float pitch
     return id;
 }
 
+// candado desde el hilo principal: avisa en el registro si tuvo que esperar (no debe pasar: congela el juego)
+struct MainLock {
+    MainLock() {
+        auto t0 = std::chrono::steady_clock::now(); gMx.lock();
+        double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+        if (ms > 8) vs::logf("[audio] el juego espero %.0f ms al audio\n", ms);
+    }
+    ~MainLock() { gMx.unlock(); }
+};
 static Voice* find(int id) { for (auto& v : gVoices) if (v->id == id && !v->done) return v.get(); return nullptr; }
-void stop(int id) { vs::SysLock lk(gMx); if (Voice* v = find(id)) v->done = true; }
-void stopTag(int tag) { vs::SysLock lk(gMx); for (auto& v : gVoices) if (v->tag == tag) v->done = true; }
-void stopAll() { vs::SysLock lk(gMx); for (auto& v : gVoices) v->done = true; }
-bool playing(int id) { vs::SysLock lk(gMx); return find(id) != nullptr; }
-bool playingTag(int tag) { vs::SysLock lk(gMx); for (auto& v : gVoices) if (v->tag == tag && !v->done) return true; return false; }
+void stop(int id) { MainLock lk; if (Voice* v = find(id)) v->done = true; }
+void stopTag(int tag) { MainLock lk; for (auto& v : gVoices) if (v->tag == tag) v->done = true; }
+void stopAll() { MainLock lk; for (auto& v : gVoices) v->done = true; }
+bool playing(int id) { MainLock lk; return find(id) != nullptr; }
+bool playingTag(int tag) { MainLock lk; for (auto& v : gVoices) if (v->tag == tag && !v->done) return true; return false; }
 void setGain(int id, float g, int ms) {
-    vs::SysLock lk(gMx);
+    MainLock lk;
     if (Voice* v = find(id)) { v->target = g; if (ms <= 0) { v->gain = g; v->gainStep = 0; } else v->gainStep = (g - v->gain) / (ms * kRate / 1000.0f); }
 }
-void pause(int id, int tag, bool on) { vs::SysLock lk(gMx); for (auto& v : gVoices) if (id >= 0 ? v->id == id : v->tag == tag) v->paused = on; }
-bool paused(int id, int tag) { vs::SysLock lk(gMx); for (auto& v : gVoices) if ((id >= 0 ? v->id == id : v->tag == tag) && !v->done) return v->paused; return false; }
+void pause(int id, int tag, bool on) { MainLock lk; for (auto& v : gVoices) if (id >= 0 ? v->id == id : v->tag == tag) v->paused = on; }
+bool paused(int id, int tag) { MainLock lk; for (auto& v : gVoices) if ((id >= 0 ? v->id == id : v->tag == tag) && !v->done) return v->paused; return false; }
 void setGainTag(int tag, float g, int ms) {
-    vs::SysLock lk(gMx);
+    MainLock lk;
     for (auto& v : gVoices) if (v->tag == tag) { v->target = g; if (ms <= 0) { v->gain = g; v->gainStep = 0; } else v->gainStep = (g - v->gain) / (ms * kRate / 1000.0f); }
 }
-void setPitch(int id, float p) { vs::SysLock lk(gMx); if (Voice* v = find(id)) v->pitch = std::max(0.01f, p); }
+void setPitch(int id, float p) { MainLock lk; if (Voice* v = find(id)) v->pitch = std::max(0.01f, p); }
 
 float lengthSeconds(const std::string& path, bool isOgg) {
     static std::map<std::string, float> lenCache;   // solo hilo principal; ov_fopen recorre el ogg entero (~1 s en la Vita)
@@ -328,13 +364,20 @@ void mix(int16_t* out, int frames) {
             acc[i * 2] += l * v.gain; acc[i * 2 + 1] += r * v.gain;
         }
     }
+    // Voces terminadas: se sacan de la lista con el candado y se destruyen sin el. ov_clear cierra el archivo en la tarjeta
+    // (hasta 200 ms en la Vita) y con el candado tomado congelaba el juego al acabar cada explosion (The Guardian, 8-12).
+    static std::vector<std::unique_ptr<Voice>> fin;
     {
         vs::SysLock lk(gMx);
-        // limpiar voces terminadas
-        for (auto it = gVoices.begin(); it != gVoices.end();) {
-            if ((*it)->done && !(*it)->opening) { if ((*it)->ogg) ov_clear(&(*it)->vf); it = gVoices.erase(it); } else ++it;
+        size_t w = 0;
+        for (size_t k = 0; k < gVoices.size(); k++) {
+            if (gVoices[k]->done && !gVoices[k]->opening) fin.push_back(std::move(gVoices[k]));
+            else { if (w != k) gVoices[w] = std::move(gVoices[k]); w++; }
         }
+        gVoices.resize(w);
     }
+    for (auto& v : fin) if (v->ogg) ov_clear(&v->vf);
+    fin.clear();
     for (int i = 0; i < frames * 2; i++) {
         float s = acc[i] * gMaster;
         s = std::max(-1.f, std::min(1.f, s));

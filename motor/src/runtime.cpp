@@ -16,7 +16,7 @@ bool (*gChoqueVeto)(Game&, int, int) = nullptr;   // modo dios: choques que no d
 void stepGridsReset();        // mas abajo: olvida las rejillas de colision (cambio de sala)
 #ifdef VS_HAVE_AOT
 extern const uint64_t kAotHash; extern const unsigned kAotCount;
-void aotFill(Game::AotFn* tab);
+void aotFill(Game::AotFn* tab); void guardianInit(Game& g);
 #endif
 
 Game* gGame = nullptr;
@@ -388,6 +388,9 @@ bool Game::init(const std::string& dd, const std::string& gd, const std::string&
             aotFill(aot.data());
             size_t k = 0; for (auto f : aot) k += f != nullptr;
             aotEnabled = true;
+#ifdef VS_GUARDIAN
+            guardianInit(*this);
+#endif
             logf("[aot] codigo nativo activo: %u de %u scripts\n", (unsigned)k, (unsigned)aot.size());
         } else logf("[aot] game.vsd distinto del usado al compilar: se interpreta todo\n");
     }

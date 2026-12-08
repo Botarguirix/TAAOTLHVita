@@ -42,7 +42,11 @@ void Game::drawFramePart(const SFrame& f, double left, double top, double w, dou
 static void frameQuadCS(const SFrame& f, double ox, double oy, double x, double y, double xs, double ys, double ca, double sa, const uint32_t c[4], double alpha);
 static void frameQuad(const SFrame& f, double ox, double oy, double x, double y, double xs, double ys, double rot, const uint32_t c[4], double alpha) {
     double ca = 1, sa = 0;   // rotacion 0 (lo normal): cos/sin exactos sin llamar a libm (~1 us cada uno en la Vita)
-    if (rot != 0) { double a = rot * M_PI / 180.0; ca = std::cos(a); sa = std::sin(a); }
+    if (rot != 0) {   // el ultimo angulo se guarda (los brazos de The Guardian dibujan dos veces con el mismo)
+        static double ur = 0, uc = 1, us = 0;
+        if (rot != ur) { double a = rot * M_PI / 180.0; ur = rot; uc = std::cos(a); us = std::sin(a); }
+        ca = uc; sa = us;
+    }
     frameQuadCS(f, ox, oy, x, y, xs, ys, ca, sa, c, alpha);
 }
 static void frameQuadCS(const SFrame& f, double ox, double oy, double x, double y, double xs, double ys, double ca, double sa, const uint32_t c[4], double alpha) {

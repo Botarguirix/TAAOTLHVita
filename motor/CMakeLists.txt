@@ -35,6 +35,14 @@ set(CORE_SRC
     src/convert.cpp src/convert_vsd.cpp src/stbimpl.cpp src/debugtour.cpp src/lang.cpp src/bossrush.cpp src/logros.cpp src/logros_aqua.cpp src/vaot.cpp
     src/yyc_nulo.cpp src/fn_momo.cpp src/fn_aqua.cpp src/trucos_aqua.cpp)
 
+# Scripts del juego reescritos a mano (derivados del juego: no van en git). Sin ellos se usan los traducidos, mas lentos
+set(GUARDIAN_SRC ${CMAKE_CURRENT_SOURCE_DIR}/../work/motor/guardian.cpp)
+if(EXISTS ${GUARDIAN_SRC})
+    list(APPEND CORE_SRC ${GUARDIAN_SRC})
+    set_source_files_properties(src/runtime.cpp PROPERTIES COMPILE_DEFINITIONS VS_GUARDIAN)
+    set_source_files_properties(${GUARDIAN_SRC} PROPERTIES INCLUDE_DIRECTORIES ${CMAKE_CURRENT_SOURCE_DIR}/src)
+endif()
+
 # vsdinfo: herramienta de volcado (sin dependencias)
 if(NOT VITA)
     add_executable(vsdinfo src/vsd.cpp tools/vsdinfo.cpp)

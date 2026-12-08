@@ -72,7 +72,7 @@ struct Instance {
         if (h == 0) d = v > 0 ? 270.0f : (v < 0 ? 90.0f : 0.0f);
         else { float a = std::atan2(v, h) * 57.2957764f; d = a > 0 ? 360.0f - a : -a; }
         d = snapI(d);
-        direction = (float)std::fmod((double)d, 360.0);
+        direction = d >= 0 && d < 360.0f ? d : (float)std::fmod((double)d, 360.0);
         float s = v * v + h * h;
         speed = snapI(s == 0 ? 0.0f : std::sqrt(s));   // el original usa rsqrtss + un paso de Newton (difiere en el ultimo bit a veces)
     }
