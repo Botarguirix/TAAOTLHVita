@@ -98,10 +98,10 @@ Terminado cuando cada combate se juega de principio a fin en la Vita: ataques, m
 |---|---|---|
 | 6.1 | Icono y LiveArea del paquete personal, con las imágenes del usuario (`tools/make_livearea_personal.py`): instalados en la Vita, falta que el usuario los mire. Pendiente: nombre definitivo (hoy «Prueba Aquatic»), quitar el contador de fps y los menús de prueba | 🔧 👤 |
 | 6.2 | Los 21 logros de Steam, con sus imágenes: se guardan en `save/logros.ini`, aviso al conseguir uno y pantalla en la fila [Logros] del menú principal y de la pausa, con la letra del juego (español, inglés y alemán; el alemán no se ha mirado). Iconos y textos: `tools/logros_iconos.py` (no van en git). Menús y pantalla, vistos en la Vita; falta ver allí el aviso | 🔧 |
-| 6.3 | Instrucciones para preparar los datos desde una copia propia del juego | ⬜ |
+| 6.3 | Instrucciones para preparar los datos desde una copia propia del juego: en el README | ✅ |
 | 6.4 | Revisión de privacidad y licencias; primer commit y repositorio. Faltan la licencia y un README completo | 🔧 👤 |
-| 6.5 | Publicar solo el código: nada del juego va incluido | ⬜ 👤 |
-| 6.6 | VPK público solo con el motor y `CONVERTIR.bat` (prepara los datos desde la copia de Steam; `-Rapido` traduce el código en el PC). Conversión idéntica a la nuestra; el VPK aún no se ha abierto en la Vita | 🖥️ |
+| 6.5 | Publicar solo el código: nada del juego va incluido. Release v1.0.0 (8-12) | ✅ |
+| 6.6 | VPK público solo con el motor y `CONVERTIR.bat` (prepara los datos desde la copia de Steam; `-Rapido` traduce el código en el PC). Conversión idéntica a la nuestra; en la Vita (8-12), 8 jefes de 35 s: de 58,7 a 60 fps de media sin la carga, peor segundo 45; `save/vaot_arm` no mejora los fps. Publicado en el release v1.0.0 | ✅ |
 
 ### Logros
 
