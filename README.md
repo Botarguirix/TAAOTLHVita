@@ -8,6 +8,20 @@ Port en pruebas para PS Vita con un motor propio (no es un emulador). Arranca y 
 
 Proyecto de aficionados, sin relación con los autores del juego. Aquí solo está el código del motor: no hay datos, textos, música ni gráficos del juego. Hace falta una copia legal propia.
 
+## Instalación
+
+El VPK lleva solo el motor. Los datos los preparas tú, en tu PC, desde tu copia de Steam (App ID 401360, build 1379671):
+
+1. Descarga y descomprime `AquaticVita-herramientas.zip` del release.
+2. Con el juego instalado en Steam, haz doble clic en `CONVERTIR.bat`. No descarga el juego ni envía nada. Todo queda en `work/para_la_vita`.
+3. Con VitaShell, copia la carpeta `data` a la raíz de `ux0:` (combinar carpetas), instala `aquatic.vpk` y abre **Aquatic Adventure**.
+
+En la Vita hace falta HENkaku o h-encore, «Unsafe homebrew» activado, unos 150 MB libres y `ur0:data/libshacccg.suprx` (se extrae en la consola con ShaRKBR33D).
+
+La consola traduce el código del juego mientras juegas. Para que vaya más rápido, `CONVERTIR.bat -Rapido` lo traduce y compila en el PC: pide [VitaSDK](https://vitasdk.org) y MSYS2 (gcc, cmake y ninja), y ese VPK es solo para ti. **Los fps de `docs/SALAS.md` son de una versión personal con más atajos; las de aquí irán más lentas.**
+
+Lo que genera el convertidor sale del juego: no lo compartas.
+
 ## Controles
 
 | Botón | Acción |

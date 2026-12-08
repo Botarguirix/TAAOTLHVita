@@ -101,6 +101,7 @@ Terminado cuando cada combate se juega de principio a fin en la Vita: ataques, m
 | 6.3 | Instrucciones para preparar los datos desde una copia propia del juego | ⬜ |
 | 6.4 | Revisión de privacidad y licencias; primer commit y repositorio. Faltan la licencia y un README completo | 🔧 👤 |
 | 6.5 | Publicar solo el código: nada del juego va incluido | ⬜ 👤 |
+| 6.6 | VPK público solo con el motor y `CONVERTIR.bat` (prepara los datos desde la copia de Steam; `-Rapido` traduce el código en el PC). Conversión idéntica a la nuestra; el VPK aún no se ha abierto en la Vita | 🖥️ |
 
 ### Logros
 

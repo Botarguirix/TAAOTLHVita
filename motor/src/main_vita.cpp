@@ -354,6 +354,9 @@ int main(int, char**) {
     sceTouchSetSamplingState(SCE_TOUCH_PORT_BACK, SCE_TOUCH_SAMPLING_STATE_START);
 
     std::string root = kRoot, dataDir = "app0:vsdata", gameDir = "app0:game", saveDir = root + "/save";
+    {   // VPK personal: datos dentro. VPK publico: los que prepara CONVERTIR.bat, en ux0:data/aquatic
+        SceIoStat e; if (sceIoGetstat("app0:vsdata/game.vsd", &e) < 0) { dataDir = root + "/vsdata"; gameDir = root + "/game"; }
+    }
     sceIoMkdir(root.c_str(), 0777); sceIoMkdir(saveDir.c_str(), 0777);
     respaldarPartidas(saveDir);
 
@@ -366,7 +369,7 @@ int main(int, char**) {
         vs::gVsdClock = []() { return sceKernelGetProcessTimeWide() / 1000.0; };
         bootMark("leyendo game.vsd");
         if (!tmp.load(dataDir + "/game.vsd", err)) {
-            showError("No se encuentran los datos del juego.\n\nCopia vsdata (preparado en el PC) a\nux0:data/aquatic/vsdata/\n\n(" + err + ")");
+            showError("No se encuentran los datos del juego.\n\nEjecuta CONVERTIR.bat en tu PC con tu copia de Steam\ny copia la carpeta data a ux0:\n\n(" + err + ")");
             sceKernelExitProcess(0); return 0;
         }
         // texturas DXT (.vdx): ~190 MB todas; el resto de la memoria de vitaGL queda para buffers
