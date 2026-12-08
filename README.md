@@ -14,7 +14,7 @@ El VPK lleva solo el motor. Los datos los preparas tú, en tu PC, desde tu copia
 
 1. Descarga y descomprime `AquaticVita-herramientas.zip` del release.
 2. Con el juego instalado en Steam, haz doble clic en `CONVERTIR.bat`. No descarga el juego ni envía nada. Todo queda en `work/para_la_vita`.
-3. Con VitaShell, copia la carpeta `data` a la raíz de `ux0:` (combinar carpetas), instala `aquatic.vpk` y abre **Aquatic Adventure**.
+3. Con VitaShell, copia la carpeta `data` a la raíz de `ux0:` (combinar carpetas), instala `AquaticVita.vpk` y abre **Aquatic Adventure**.
 
 En la Vita hace falta HENkaku o h-encore, «Unsafe homebrew» activado, unos 150 MB libres y `ur0:data/libshacccg.suprx` (se extrae en la consola con ShaRKBR33D).
 

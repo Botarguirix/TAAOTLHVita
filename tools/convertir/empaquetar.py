@@ -1,7 +1,7 @@
-"""Prepara lo que se adjunta al release, en build/release: vsvita.vpk (solo motor) y AquaticVita-herramientas.zip. Desde la raiz, tras compilar
+"""Prepara lo que se adjunta al release, en build/release: AquaticVita.vpk (solo motor) y AquaticVita-herramientas.zip. Desde la raiz, tras compilar
 build/publico (-DVS_PUBLICO=ON) y build/herramientas (-DVS_TOOLS_ONLY=ON). Se niega si el VPK lleva algo que no sea del motor."""
 import glob, hashlib, os, re, subprocess, sys, zipfile
-os.makedirs('build/release', exist_ok=True); V = 'build/release/vsvita.vpk'; Z = 'build/release/AquaticVita-herramientas.zip'
+os.makedirs('build/release', exist_ok=True); V = 'build/release/AquaticVita.vpk'; Z = 'build/release/AquaticVita-herramientas.zip'
 c = open('build/publico/CMakeCache.txt').read()
 if 'VS_PUBLICO:BOOL=ON' not in c or 'VS_RAPIDO:BOOL=ON' in c: sys.exit('build/publico no es el VPK publico')
 a = zipfile.ZipFile('build/publico/vsvita.vpk')
@@ -18,6 +18,6 @@ B = 'AquaticVita/'
 with zipfile.ZipFile(Z, 'w', zipfile.ZIP_DEFLATED) as h:
     for f in subprocess.run(['git', 'ls-files', '-co', '--exclude-standard'], capture_output=True, text=True, encoding='utf8').stdout.split('\n'):
         if f and f not in ('CLAUDE.md', '.gitignore'): h.write(f, B + f)
-    h.write(V, B + 'vsvita.vpk')
+    h.write(V, B + 'AquaticVita.vpk')
     for n in ('vsconv', 'vsaot'): h.write('build/herramientas/%s.exe' % n, B + 'herramientas/%s.exe' % n)
 for p in (V, Z): print(p, os.path.getsize(p), hashlib.sha256(open(p, 'rb').read()).hexdigest())

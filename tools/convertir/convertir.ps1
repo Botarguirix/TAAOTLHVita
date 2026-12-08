@@ -74,12 +74,12 @@ if ($Rapido) {
         if ($LASTEXITCODE -ne 0) { Stop-All 'cmake no pudo prepararlo' }
         Write-Host 'Compilando: puede tardar 15 minutos o mas'
         cmake --build build/rapido; if ($LASTEXITCODE -ne 0) { Stop-All 'fallo la compilacion' }
-        Copy-Item 'build/rapido/vsvita.vpk' (Join-Path $sal 'aquatic.vpk') -Force
+        Copy-Item 'build/rapido/vsvita.vpk' (Join-Path $sal 'AquaticVita.vpk') -Force
     } finally { Pop-Location }
 } else {
-    $v = @('vsvita.vpk', 'build\publico\vsvita.vpk') | ForEach-Object { Join-Path $raiz $_ } | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-    if ($v) { Copy-Item -LiteralPath $v (Join-Path $sal 'aquatic.vpk') -Force } else { Write-Host 'Descarga vsvita.vpk del release.' -ForegroundColor Yellow }
+    $v = @('AquaticVita.vpk', 'build\publico\vsvita.vpk') | ForEach-Object { Join-Path $raiz $_ } | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if ($v) { Copy-Item -LiteralPath $v (Join-Path $sal 'AquaticVita.vpk') -Force } else { Write-Host 'Descarga AquaticVita.vpk del release.' -ForegroundColor Yellow }
 }
-@('Para tu PS Vita (con VitaShell, por USB o FTP):', '1. Copia la carpeta data a la raiz de ux0: (combinar carpetas).', '2. Copia aquatic.vpk a la Vita e instalalo.', '3. Abre Aquatic Adventure.', '',
+@('Para tu PS Vita (con VitaShell, por USB o FTP):', '1. Copia la carpeta data a la raiz de ux0: (combinar carpetas).', '2. Copia AquaticVita.vpk a la Vita e instalalo.', '3. Abre Aquatic Adventure.', '',
   'Hace falta ur0:data/libshacccg.suprx y Unsafe homebrew activado.', 'Los datos (y el VPK, si usaste -Rapido) son solo para ti: no los compartas.') | Set-Content -LiteralPath (Join-Path $sal 'LEEME.txt') -Encoding UTF8
 Write-Host "`nLISTO. Todo esta en: $sal" -ForegroundColor Green
