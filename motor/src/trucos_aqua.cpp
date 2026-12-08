@@ -55,7 +55,7 @@ void armas(Game& g, Instance* p) {   // lo mismo que el Create del submarino en 
     for (int k = 0; k < 4; k++) { pon(g, p, "unlocked_weapon", Value::str(w[k]), k); pon(g, p, "unlocked_weapon_number", Value::str(t[k]), k); }
     pon(g, p, "weapon_max", Value(3.0));
 }
-void ir(Game& g, int sala, int x, int y) { gDestino = sala; gDx = x; gDy = y; gLlegada = 0; g.pendingRoom = sala; }
+void ir(Game& g, int sala, int x, int y) { if (Instance* p = sub(g)) pon(g, p, "boss_zoom_target", Value(1.0)); gDestino = sala; gDx = x; gDy = y; gLlegada = 0; g.pendingRoom = sala; }
 void irJefe(Game& g, int j) {
     const Jefe& b = kJefes[j]; auto it = g.d.roomByName.find(b.sala); if (it == g.d.roomByName.end()) return;
     int o = obj(g, "obj_progress_controller"); if (b.muerto && o >= 0) if (Instance* p = g.firstOf(o)) pon(g, p, b.muerto, Value(0.0));   // otra vez vivo, solo en memoria
@@ -212,6 +212,10 @@ static void menuLogros(Game& g) {   // justo antes de leer el mando
 void trucosPaso(Game& g) {   // despues de leer el mando y antes del paso del juego
     menuIdioma(g);
     Instance* p = sub(g); if (!p) return;
+    {   // The Tranquil deja la camara al doble y solo la devuelve al morir: si se sale antes (salto de TRUCOS), el jefe siguiente se veria de lejos
+        static int antes = -1, zs = -2; if (zs == -2) { auto it = g.d.roomByName.find("room_zombie"); zs = it == g.d.roomByName.end() ? -1 : it->second; }
+        if (g.room != antes) { antes = g.room; if (g.room == zs) pon(g, p, "boss_zoom_target", Value(1.0)); }
+    }
     if (gDios) { if (lee(g, p, "dead") != 0) { logf("[trucos] muerte evitada en %s\n", g.d.rooms[g.room].name.c_str()); pon(g, p, "dead", Value(0.0)); pon(g, p, "can_move", Value(1.0)); pon(g, p, "draw", Value(1.0)); }
         pon(g, p, "godmode", Value(1.0)); pon(g, p, "hp", Value(lee(g, p, "MAX_HP"))); }
     if (gArmas && (g.frame % 30 == 0)) armas(g, p);

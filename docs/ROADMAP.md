@@ -37,7 +37,7 @@ Pruebas automáticas de 40 s por jefe en la Vita, con modo dios, a 444/222 MHz y
 | The Worm | 50 (21) | 60 (60) |
 | The Fathers | 59 (57), a medio optimizar | 60 (57) |
 | The Tranquil | 54 (31) | 60 (55) |
-| The Forgotten One | 51 (32) | 60 (60) con 60 s; 55 (44) y 58 (54) en combates de 30 s con el margen de VRAM |
+| The Forgotten One | 51 (32) | 59,9 (57, al acabar de cargar) en un combate de 60 s hasta dejarlo al 9 % de vida (8-12, versión con recortes: menos partículas del plancton, nubes grandes sin halo). Sigue el parón de carga al entrar. La corrección de la cámara doble heredada de The Tranquil solo se ha visto en PC |
 | The False Light | 58 (51), a medio optimizar | 60 (50 un segundo) |
 | The Chain Gang | 60 (56), a medio optimizar | 60 (60), dos veces |
 | The Defiler | 55 (31) | 60 (56) |
@@ -46,7 +46,7 @@ Pruebas automáticas de 40 s por jefe en la Vita, con modo dios, a 444/222 MHz y
 | The Heart of the City | 60 (56), a medio optimizar | 60 (60) |
 | The Guardian, primera parte | 60 (54) | 60 (60) en 65 s, salvo dos segundos a 57 al empezar (8-12) |
 | The Guardian, segunda parte (último combate) | 57 (42) | 60 (59) en 173 s, también con 806 instancias; carga al entrar aparte y un segundo a 58 (8-12) |
-| Osiris (escena final de texto) | 41 (41), a medio optimizar | 60 (60) durante unos 50 s; luego, error de GPU |
+| Osiris (escena final de texto) | 41 (41), a medio optimizar | 60 (60) durante casi 7 minutos (8-12). El error de GPU del 7-12 no se ha repetido |
 
 Recortes: partículas agrupadas por textura, tope de partículas (a partir de 1000 se crean menos) y capa de luces a un cuarto de resolución. **8-12, The Guardian:** el audio ya no cierra archivos con el candado cogido (congelaba hasta 200 ms tras las explosiones) y los `.ogg` cortos quedan en memoria; los brazos y las nubes de veneno van escritos a mano en `work/motor/guardian.cpp`, que no va en git por reproducir scripts del juego (1.300 huellas idénticas en PC).
 
@@ -89,7 +89,7 @@ Terminado cuando cada combate se juega de principio a fin en la Vita: ataques, m
 | 5.2 | Zonas secretas, galería de jefes y modo Boss Rush | ⬜ |
 | 5.3 | Esquina negra en `room_surface` cuando la vista se inclina (vista en PC) | ⬜ |
 | 5.4 | Comparar escenas con el juego original de PC | ⬜ |
-| 5.5 | Sesión larga sin cierres ni falta de memoria (en las pruebas quedaban 1-3 MB de VRAM libre) | ⬜ |
+| 5.5 | Sesión larga sin cierres ni falta de memoria. Prueba automática de 45 minutos sin cierres y con 8,6 MB de VRAM libre como mínimo; falta jugando a mano | 🔧 |
 | 5.6 | Suspender y reanudar la consola | ⬜ |
 
 ## Fase 6. Acabado y publicación
@@ -126,6 +126,6 @@ Terminado cuando cada combate se juega de principio a fin en la Vita: ataques, m
 
 Jugar pronto (3.1) y vencer a un jefe (4.1) va antes que afinar todas las salas: es donde pueden salir los fallos más serios.
 
-Salas ordenadas de peor a mejor, para revisar a mano: [SALAS.md](SALAS.md).
+Fps de cada sala, de peor a mejor: [SALAS.md](SALAS.md).
 
 Medidas y detalles: [informe de viabilidad](../VIABILIDAD_AQUATIC.md).
