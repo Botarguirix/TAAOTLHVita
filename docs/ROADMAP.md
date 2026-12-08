@@ -1,0 +1,113 @@
+# Roadmap: The Aquatic Adventure of the Last Human en PS Vita
+
+Actualizado: 2026-12-07. Objetivo: juego completo, fiel al original y a 60 fps.
+
+✅ visto en la Vita · 🖥️ visto solo en PC · 🔧 a medias · ⬜ pendiente · 👤 le toca al usuario
+
+**Ahora:** jefes a 60 fps sólidos (2.3). **Lo siguiente:** terminar de medir los jefes en la Vita y jugar con los botones de la consola (3.1). La intro puede quedarse por debajo de 60.
+
+## Fase 1. Que arranque y se vea bien
+
+| # | Tarea | Estado |
+|---|---|---|
+| 1.1 | Convertir los datos del juego y pasar su lógica a código nativo | ✅ |
+| 1.2 | Arrancar y dibujar título y salas de juego | ✅ |
+| 1.3 | Escenario con piezas revueltas o ausentes: corregido en las capturas | ✅ |
+| 1.4 | Minimapa rápido. Dos capturas en PC, idénticas al original píxel a píxel | ✅ |
+| 1.5 | New Game, intro y llegada a `room_surface` | ✅ |
+
+## Fase 2. Rendimiento
+
+Medido a 444/222 MHz, sin saltar dibujos.
+
+| # | Tarea | Ahora | Terminado cuando | Estado |
+|---|---|---|---|---|
+| 2.1 | Título e intro | Menú a 60 fps. Intro: 54 de media, mínimo 38 (antes del tope de partículas) | Aceptado así por el usuario | ✅ |
+| 2.2 | `room_forest_upper`: partículas, algas fuera de cámara y listas de objetos | 60 fps, mínimo 59 | 60 fps | ✅ |
+| 2.3 | Combates de jefe | Ver la tabla de jefes | 60 fps en todo el combate | 🔧 |
+| 2.4 | Parones al cargar | 1,6 s en la primera carga grande; 0,3 s en `room_lobster` | Sin parones visibles al cambiar de sala | ⬜ |
+| 2.5 | Medir las demás salas y arreglar las lentas | 7 salas de juego medidas, de 71 salas en total (algunas son menús o versiones antiguas) | Tabla completa | ⬜ |
+
+### Jefes, en el orden del juego
+
+Pruebas automáticas de 40 s por jefe en la Vita, con modo dios, a 444/222 MHz y sin saltar dibujos. Media y, entre paréntesis, el peor segundo (sin contar la carga de la sala).
+
+| Jefe | Antes | Con los recortes |
+|---|---|---|
+| The Worm | 50 (21) | 60 (60) |
+| The Fathers | 59 (57), a medio optimizar | 60 (57) |
+| The Tranquil | 54 (31) | 60 (55) |
+| The Forgotten One | 51 (32) | 58 (53); después se bajó más el tope, sin medir |
+| The False Light | 58 (51), a medio optimizar | 60 (50 un segundo) |
+| The Chain Gang | 60 (56), a medio optimizar | 60 (60), dos veces |
+| The Defiler | 55 (31) | 60 (56) |
+| The Parasite | 55 (52), a medio optimizar | 60 (60) |
+| The Experiment | 46 (18) | 60 (55); un segundo a 52 al disparar el láser |
+| The Heart of the City | 60 (56), a medio optimizar | 60 (60) |
+| The Guardian, primera parte | 60 (54) | 60 (60) |
+| The Guardian, segunda parte (último combate) | 57 (42) | 60 (55) |
+| Osiris (escena final de texto) | 41 (41), a medio optimizar | sin medir |
+
+Recortes: partículas agrupadas por textura, tope de partículas (a partir de 1000 se crean menos) y capa de luces a un cuarto de resolución.
+
+**Error de GPU (7-12-2026).** Dos volcados `GPUCRASH`: uno en The Chain Gang y otro a los pocos segundos de abrir el juego. Los volcados no dan la causa. Sospechosa: la capa de luces reducida, que se guardaba a 275x250; las tres pasadas con ese tamaño dieron dos errores y las anteriores, ninguno. Ahora se guarda a 288x256 (lados múltiplos de 32): 6 combates de 60 s seguidos en la Vita sin error. No es prueba definitiva; vigilarlo en sesiones largas. Si vuelve, crear `save/luzentera` (capa completa) y comparar.
+
+Los cinco jefes medidos en esa pasada fueron de 60 s. Falta Osiris y repetir The Forgotten One.
+
+## Fase 3. Que se pueda jugar
+
+| # | Tarea | Estado |
+|---|---|---|
+| 3.1 | 👤 Jugar unos 15 minutos desde New Game con los botones reales y anotar fallos | ⬜ |
+| 3.2 | Mover y apuntar: visto en la Vita con entrada automática. Disparar: solo visto en PC | 🔧 |
+| 3.3 | Guardar y Continue: funcionan en PC. En la Vita se creó el archivo de partida, pero falta probar Continue | 🔧 |
+| 3.4 | Decidir los botones definitivos (hoy izquierda y derecha de la cruceta hacen de L1 y R1) | 🔧 👤 |
+| 3.5 | Revisar música y efectos de oído, incluidas las músicas de jefe con entrada y bucle | ⬜ 👤 |
+| 3.6 | Textos legibles en la pantalla de la Vita. Cinco letras a elegir en el menú TRUCOS: Original, Negrita, Normal, Estrecha y Con remates. Además, cada `.ttf` de `ux0:data/aquatic/fuentes` (hasta 2 MB) sale como una letra más | 🖥️ |
+| 3.7 | Español en el menú de idioma del juego. Los nombres de los jefes se quedan en inglés. Vistos: menús, HUD, guardado, una holocinta, una mejora de arma, un jefe y Osiris. Falta repasar el resto jugando (`vsrunner.log` anota "[idioma] sin traducir") | 🖥️ |
+| 3.8 | Botones de la Vita en los textos, en lugar de los de Xbox, en los tres idiomas. El alemán no se ha mirado en pantalla | 🖥️ |
+
+## Fase 4. Jefes
+
+Terminado cuando cada combate se juega de principio a fin en la Vita: ataques, muerte del jefe, mejora o salida, y guardado.
+
+| # | Tarea | Estado |
+|---|---|---|
+| 4.1 | Primer combate completo | ⬜ |
+| 4.2 | `room_lobster` volvía sola a `room_surface`: era la muerte del jugador | ✅ |
+| 4.3 | `mp_potential_step` (pulpo) y `collision_circle` (grossboss): pasar de aproximadas a fieles. `collision_circle` y `mp_potential_step_object` (The Experiment) se ejecutan sin errores en PC; `mp_potential_step` usa el mismo código, pero no llegó a ejecutarse en la prueba | 🖥️ |
+| 4.4 | Los 11 jefes de la tabla, jugados de principio a fin | ⬜ |
+| 4.5 | Menú TRUCOS (SELECT + L + R): modo dios, todas las armas, ir a un jefe o a una sala. En la Vita solo se ha visto el modo dios y el salto a jefes en las pruebas automáticas; falta abrir el menú con los botones. Ahora ocupa casi toda la pantalla (antes salía a la mitad de tamaño) y también se abre en el título | 🖥️ |
+| 4.6 | El juego se cerraba en The Heart of the City (dos piezas se destruían la una a la otra sin fin) | 🖥️ |
+| 4.7 | Franja sin oscurecer cuando la vista se aleja (The Forgotten One, The Defiler, The Guardian). El primer arreglo no bastó en la Vita; el segundo solo se ha visto en PC | 🖥️ |
+
+## Fase 5. Juego completo
+
+| # | Tarea | Estado |
+|---|---|---|
+| 5.1 | Partida entera, del principio a los créditos, incluidas la huida y las salas que se derrumban | ⬜ 👤 |
+| 5.2 | Zonas secretas, galería de jefes y modo Boss Rush | ⬜ |
+| 5.3 | Esquina negra en `room_surface` cuando la vista se inclina (vista en PC) | ⬜ |
+| 5.4 | Comparar escenas con el juego original de PC | ⬜ |
+| 5.5 | Sesión larga sin cierres ni falta de memoria (en las pruebas quedaban 1-3 MB de VRAM libre) | ⬜ |
+| 5.6 | Suspender y reanudar la consola | ⬜ |
+
+## Fase 6. Acabado y publicación
+
+| # | Tarea | Estado |
+|---|---|---|
+| 6.1 | Icono y LiveArea; quitar el contador de fps y los menús de prueba | ⬜ |
+| 6.2 | Logros: decidir si se guardan en la consola | ⬜ 👤 |
+| 6.3 | Instrucciones para preparar los datos desde una copia propia del juego | ⬜ |
+| 6.4 | Revisión de privacidad y licencias; primer commit y repositorio. Faltan la licencia y un README completo | 🔧 👤 |
+| 6.5 | Publicar solo el código: nada del juego va incluido | ⬜ 👤 |
+
+## Orden recomendado
+
+3.1 → 4.1 → 2.3 → 2.4 → resto de jefes → partida entera → acabado.
+
+Jugar pronto (3.1) y vencer a un jefe (4.1) va antes que afinar todas las salas: es donde pueden salir los fallos más serios.
+
+Salas ordenadas de peor a mejor, para revisar a mano: [SALAS.md](SALAS.md).
+
+Medidas y detalles: [informe de viabilidad](../VIABILIDAD_AQUATIC.md).

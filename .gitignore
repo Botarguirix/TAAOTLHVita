@@ -1,0 +1,44 @@
+# Datos del juego y material derivado (traduccion, desensamblado, capturas, partidas)
+work/
+/data/
+/decomp/
+/extracted/
+# Icono y LiveArea con arte del juego (tools/make_livearea_personal.py): solo el VPK personal
+motor/vita/sce_sys_personal/
+# Builds, paquetes y binarios
+build/
+**/build*/
+**/CMakeFiles/
+CMakeCache.txt
+*.vpk
+*.self
+*.elf
+*.velf
+*.exe
+*.dll
+*.so
+*.a
+*.o
+*.obj
+*.bin
+*.zip
+# Partidas, registros, capturas, volcados
+*.sav
+*.log
+*.psp2dmp
+*.bmp
+*.jpg
+gmon.out
+# Python
+__pycache__/
+*.pyc
+# Local y credenciales
+tools/local.env
+.env
+.env.*
+*.pem
+*.key
+.claude/
+.codex/
+.vs/
+.vscode/
