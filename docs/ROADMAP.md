@@ -1,10 +1,10 @@
 # Roadmap: The Aquatic Adventure of the Last Human en PS Vita
 
-Actualizado: 2026-12-07. Objetivo: juego completo, fiel al original y a 60 fps.
+Actualizado: 2026-12-08. Objetivo: juego completo, fiel al original y a 60 fps.
 
 ✅ visto en la Vita · 🖥️ visto solo en PC · 🔧 a medias · ⬜ pendiente · 👤 le toca al usuario
 
-**Ahora:** error de GPU, que ha vuelto (ver debajo de la tabla de jefes). **Lo siguiente:** liberar memoria de vídeo, pasadas largas y jugar con los botones de la consola (3.1). La intro puede quedarse por debajo de 60.
+**Ahora:** jugar en la Vita con los botones reales (3.1). **Lo siguiente:** un combate completo (4.1) y los parones de carga (2.4). La intro puede quedarse por debajo de 60.
 
 ## Fase 1. Que arranque y se vea bien
 
@@ -26,7 +26,7 @@ Medido a 444/222 MHz, sin saltar dibujos.
 | 2.2 | `room_forest_upper`: partículas, algas fuera de cámara y listas de objetos | 60 fps, mínimo 59 | 60 fps | ✅ |
 | 2.3 | Combates de jefe | Ver la tabla de jefes | 60 fps en todo el combate | 🔧 |
 | 2.4 | Parones al cargar | 1,6 s en la primera carga grande; 0,3 s en `room_lobster` | Sin parones visibles al cambiar de sala | ⬜ |
-| 2.5 | Medir las demás salas y arreglar las lentas | 7 salas de juego medidas, de 71 salas en total (algunas son menús o versiones antiguas) | Tabla completa | ⬜ |
+| 2.5 | Medir las demás salas y arreglar las lentas | Recorridas las salas de juego, 30 s cada una: 60 fps, salvo `room_ending` (35) y `room_library` (mínimo 54). El recorrido usa un solo punto de cada sala | Tabla completa | 🔧 |
 
 ### Jefes, en el orden del juego
 
@@ -37,7 +37,7 @@ Pruebas automáticas de 40 s por jefe en la Vita, con modo dios, a 444/222 MHz y
 | The Worm | 50 (21) | 60 (60) |
 | The Fathers | 59 (57), a medio optimizar | 60 (57) |
 | The Tranquil | 54 (31) | 60 (55) |
-| The Forgotten One | 51 (32) | 60 (60) |
+| The Forgotten One | 51 (32) | 60 (60) con 60 s; 55 (44) y 58 (54) en combates de 30 s con el margen de VRAM |
 | The False Light | 58 (51), a medio optimizar | 60 (50 un segundo) |
 | The Chain Gang | 60 (56), a medio optimizar | 60 (60), dos veces |
 | The Defiler | 55 (31) | 60 (56) |
@@ -50,7 +50,7 @@ Pruebas automáticas de 40 s por jefe en la Vita, con modo dios, a 444/222 MHz y
 
 Recortes: partículas agrupadas por textura, tope de partículas (a partir de 1000 se crean menos) y capa de luces a un cuarto de resolución.
 
-**Error de GPU (7-12-2026).** Dos volcados `GPUCRASH`: uno en The Chain Gang y otro a los pocos segundos de abrir el juego. Los volcados no dan la causa. Sospechosa: la capa de luces reducida, que se guardaba a 275x250; las tres pasadas con ese tamaño dieron dos errores y las anteriores, ninguno. Se cambió a 288x256 (lados múltiplos de 32): 6 combates de 60 s seguidos sin error, pero **ha vuelto** el 7-12 a las 22:10 en Osiris, con 50 s de escena (copia del volcado y registro en `work/vita/s3`). Ese cambio no basta. Quedaba menos de 1 MB de VRAM, aunque otra pasada aguantó con 0,3 MB. La prueba anterior de Osiris duraba menos, así que también puede ser algo que pasa en ese punto de la escena. Después, 4 pasadas más (unos 14 minutos en total; una con `save/luzentera` y otra con unas 100 capturas) sin error: no se ha podido repetir, así que la causa sigue sin saberse. No parece un punto fijo de Osiris ni las capturas del agente. `luzentera` no sirve como arreglo: Osiris baja a 41 fps y The Forgotten One a 54. Siguiente paso: liberar VRAM (queda menos de 1 MB con la capa reducida) y pasadas largas.
+**Error de GPU (7-12-2026).** Dos volcados `GPUCRASH`: uno en The Chain Gang y otro a los pocos segundos de abrir el juego. Los volcados no dan la causa. Sospechosa: la capa de luces reducida, que se guardaba a 275x250; las tres pasadas con ese tamaño dieron dos errores y las anteriores, ninguno. Se cambió a 288x256 (lados múltiplos de 32): 6 combates de 60 s seguidos sin error, pero **ha vuelto** el 7-12 a las 22:10 en Osiris, con 50 s de escena (copia del volcado y registro en `work/vita/s3`). Ese cambio no basta. Quedaba menos de 1 MB de VRAM, aunque otra pasada aguantó con 0,3 MB. La prueba anterior de Osiris duraba menos, así que también puede ser algo que pasa en ese punto de la escena. Después, 4 pasadas más (unos 14 minutos en total; una con `save/luzentera` y otra con unas 100 capturas) sin error: no se ha podido repetir, así que la causa sigue sin saberse. No parece un punto fijo de Osiris ni las capturas del agente. `luzentera` no sirve como arreglo: Osiris baja a 41 fps y The Forgotten One a 54. **8-12:** las texturas dejan un margen de VRAM (mínimo libre medido: 8,6 MB, antes menos de 1). Pasada de 45 minutos (jefes dos veces y las salas) sin error. Buena señal, pero no prueba que fuera la causa, porque antes tampoco se repetía a voluntad. Vigilarlo jugando.
 
 The Forgotten One, Osiris y los cinco jefes de la pasada sin error se midieron con 60 s.
 
@@ -60,11 +60,11 @@ The Forgotten One, Osiris y los cinco jefes de la pasada sin error se midieron c
 |---|---|---|
 | 3.1 | 👤 Jugar unos 15 minutos desde New Game con los botones reales y anotar fallos | ⬜ |
 | 3.2 | Mover y apuntar: visto en la Vita con entrada automática. Disparar: solo visto en PC | 🔧 |
-| 3.3 | Guardar y Continue: funcionan en PC. En la Vita se creó el archivo de partida, pero falta probar Continue | 🔧 |
+| 3.3 | Guardar y Continue: funcionan en PC. En la Vita, Continue carga una partida de prueba; falta probarlo con una partida jugada a mano | 🔧 |
 | 3.4 | Decidir los botones definitivos (hoy izquierda y derecha de la cruceta hacen de L1 y R1) | 🔧 👤 |
 | 3.5 | Revisar música y efectos de oído, incluidas las músicas de jefe con entrada y bucle | ⬜ 👤 |
 | 3.6 | Textos legibles en la pantalla de la Vita. Cinco letras a elegir en el menú TRUCOS: Original, Negrita, Normal, Estrecha y Con remates. Además, cada `.ttf` de `ux0:data/aquatic/fuentes` (hasta 2 MB) sale como una letra más. Las 5 y las 15 del paquete, vistas en la Vita en el menú TRUCOS. Fallo: «Estrecha» sale igual que «Normal» (la consola da la misma fuente). Falta leerlas jugando | 🔧 |
-| 3.7 | Español en el menú de idioma del juego. Los nombres de los jefes se quedan en inglés. Vistos: menús, HUD, guardado, una holocinta, una mejora de arma, un jefe y Osiris. En la Vita, vistos el menú de idioma y el título. Falta repasar el resto jugando (`vsrunner.log` anota "[idioma] sin traducir") | 🖥️ |
+| 3.7 | Español en el menú de idioma del juego. Los nombres de los jefes se quedan en inglés. Vistos: menús, HUD, guardado, una holocinta, una mejora de arma, un jefe y Osiris. En la Vita, vistos el menú de idioma y el título. Sin traducir en la pausa: HARPOON, LAMP, LOCKED y demás piezas. Falta repasar el resto jugando (`vsrunner.log` anota "[idioma] sin traducir") | 🖥️ |
 | 3.8 | Botones de la Vita en los textos, en lugar de los de Xbox, en los tres idiomas. El alemán no se ha mirado en pantalla | 🖥️ |
 
 ## Fase 4. Jefes
@@ -97,7 +97,7 @@ Terminado cuando cada combate se juega de principio a fin en la Vita: ataques, m
 | # | Tarea | Estado |
 |---|---|---|
 | 6.1 | Icono y LiveArea; quitar el contador de fps y los menús de prueba | ⬜ |
-| 6.2 | Los 21 logros de Steam, con sus imágenes: se guardan en `save/logros.ini`, aviso al conseguir uno y pantalla en la fila [Logros] del menú principal y de la pausa, con la letra del juego (español, inglés y alemán; el alemán no se ha mirado). Iconos y textos: `tools/logros_iconos.py` (no van en git) | 🖥️ |
+| 6.2 | Los 21 logros de Steam, con sus imágenes: se guardan en `save/logros.ini`, aviso al conseguir uno y pantalla en la fila [Logros] del menú principal y de la pausa, con la letra del juego (español, inglés y alemán; el alemán no se ha mirado). Iconos y textos: `tools/logros_iconos.py` (no van en git). Menús y pantalla, vistos en la Vita; falta ver allí el aviso | 🔧 |
 | 6.3 | Instrucciones para preparar los datos desde una copia propia del juego | ⬜ |
 | 6.4 | Revisión de privacidad y licencias; primer commit y repositorio. Faltan la licencia y un README completo | 🔧 👤 |
 | 6.5 | Publicar solo el código: nada del juego va incluido | ⬜ 👤 |
