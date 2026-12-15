@@ -96,7 +96,12 @@ std::string testPath(const std::string& dir, const std::string& base) {
     }
     return "";
 }
-bool testExists(const std::string& dir, const std::string& base) { return !testPath(dir, base).empty(); }
+bool testExists(const std::string& dir, const std::string& base) {
+#ifdef VS_PUBLICO   // version publicada: ninguna prueba por archivo da ventajas (modo dios, mana infinito, desbloqueos, recorridos)
+    for (const char* k : {"godmode", "infmana", "unlockchars", "monkey", "monkeypausa", "bossrush_auto"}) if (base == k) return false;
+#endif
+    return !testPath(dir, base).empty();
+}
 }  // namespace (reabierto abajo)
 bool testFileExists(const std::string& dir, const std::string& base) { return testExists(dir, base); }
 std::string testFilePath(const std::string& dir, const std::string& base) { return testPath(dir, base); }
@@ -351,7 +356,11 @@ void debugTourInit(Game& g, const std::string& saveDir) {
     gVarHp = varByName(g, "hp"); gVarHpMax = varByName(g, "hp_max"); gVarDeath = varByName(g, "death"); gObjPlayer = objByName(g, "player_wyatt"); if (gObjPlayer < 0) gObjPlayer = objByName(g, "oPlayer");
     cheatsInit(g);
     if (gGod) logf("[prueba] modo sin morir activo (hp=%d hp_max=%d jugador=%d)\n", gVarHp, gVarHpMax, gObjPlayer);
+#ifdef VS_PUBLICO
+    if (FILE* f = (FILE*)nullptr) {   // version publicada: sin recorridos ni estres por archivo
+#else
     if (FILE* f = std::fopen(testPath(saveDir, "tour.txt").c_str(), "r")) {
+#endif
         char w[128];
         while (std::fscanf(f, "%127s", w) == 1) {
             if (!std::strcmp(w, "FRAMES")) { int n; if (std::fscanf(f, "%d", &n) == 1) gTourFrames = std::max(60, n); continue; }
@@ -363,7 +372,11 @@ void debugTourInit(Game& g, const std::string& saveDir) {
         gTourOn = !gTour.empty();
         if (gTourOn) logf("[recorrido] %d salas, %d frames cada una (%.0f min)\n", (int)gTour.size(), gTourFrames, gTour.size() * gTourFrames / 3600.0);
     }
+#ifdef VS_PUBLICO
+    if (FILE* f = (FILE*)nullptr) {
+#else
     if (FILE* f = std::fopen(testPath(saveDir, "stress.txt").c_str(), "r")) {
+#endif
         char room[128], ob[128];
         if (std::fscanf(f, "%127s %d %d %d", room, &gStress.every, &gStress.add, &gStress.max) == 4) {
             gStress.room = room;

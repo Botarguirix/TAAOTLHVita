@@ -44,6 +44,8 @@ App ID 401360, build 1379671 (el título dice v1.1.22B). `CONVERTIR.bat` comprue
 2. Con el juego instalado en Steam, haz doble clic en `CONVERTIR.bat`. No descarga el juego ni envía nada. Todo queda en `work/para_la_vita`.
 3. Con VitaShell, copia la carpeta `data` a la raíz de `ux0:` (combinar carpetas; los datos van a `ux0:data/aquatic/`), instala `AquaticVita.vpk` y abre **Aquatic Adventure**.
 
+**Sin PC (próxima versión):** copia tu `TheAquaticAdventureOfTheLastHuman.exe` de la carpeta de Steam a `ux0:data/aquatic/`, instala el VPK y ábrelo. La consola saca los archivos del `.exe` y los convierte al primer arranque (unos 5 minutos; no cierres la aplicación). Después puedes borrar el `.exe` de la Vita. Hacen falta unos 400 MB libres durante la conversión.
+
 El primer arranque tarda unos 10 segundos. La consola traduce el código del juego mientras juegas. Para que vaya más rápido, `CONVERTIR.bat -Rapido` lo traduce y compila en el PC: pide [VitaSDK](https://vitasdk.org) y MSYS2 (gcc, cmake y ninja), tarda unos 10-15 minutos y ese VPK es solo para ti.
 
 ### Controles
@@ -55,7 +57,7 @@ El primer arranque tarda unos 10 segundos. La consola traduce el código del jue
 | R | Disparar (mantener para cargar) |
 | Cruceta izquierda / derecha | Cambiar de arma |
 | Cruz | Guardar, leer, cerrar mensajes |
-| SELECT + L + R | Menú TRUCOS |
+| SELECT + L + R | Menú MODS (solo la letra del juego) |
 
 Los textos del juego muestran los botones de la Vita en lugar de los de Xbox (visto en PC).
 
@@ -64,7 +66,7 @@ Los textos del juego muestran los botones de la Vita en lugar de los de Xbox (vi
 - **El juego completo** según los datos originales: se ejecutan las 2341 piezas de código del juego y no falta ninguna de las funciones que usa.
 - **Español** en el menú de idioma, además de inglés y alemán. La traducción no viene en el repositorio.
 - **Los 21 logros de Steam**, con aviso al conseguirlos y una pantalla en el menú principal y en la pausa. Se guardan en `ux0:data/aquatic/save/logros.ini`.
-- **Menú TRUCOS** (SELECT + L + R, también en el título): modo dios, todas las armas, saltar a cualquier jefe o sala y cambiar la letra del juego. Hay cinco letras y, además, cada `.ttf` que pongas en `ux0:data/aquatic/fuentes` (hasta 2 MB).
+- **Menú MODS** (SELECT + L + R, también en el título): cambiar la letra del juego. Sin trucos: ni modo dios, ni armas, ni saltos a jefes o salas. Hay cinco letras y, además, cada `.ttf` que pongas en `ux0:data/aquatic/fuentes` (hasta 2 MB).
 - **Copia de seguridad** de las partidas en cada arranque, en `save/respaldo`.
 - Registro de rendimiento y fallos en `ux0:data/aquatic/save/vsrunner.log`.
 
@@ -106,7 +108,7 @@ Tablas completas: [docs/SALAS.md](docs/SALAS.md) y la tabla de jefes del [roadma
 
 | Carpeta | Qué hay |
 |---|---|
-| `motor/src` | El motor: máquina virtual de GML, funciones del juego, dibujo (vitaGL), audio, partículas, logros, menú TRUCOS y traductor de código en la consola (`vaot.cpp`) |
+| `motor/src` | El motor: máquina virtual de GML, funciones del juego, dibujo (vitaGL), audio, partículas, logros, menú MODS y traductor de código en la consola (`vaot.cpp`) |
 | `motor/tools` | `vsconv` (convierte los datos), `vsaot` (traduce el código a C++ en el PC) y `vsdinfo` (inspecciona los datos) |
 | `tools/convertir` | `CONVERTIR.bat` y el empaquetado del release |
 | `tools` | Utilidades para medir salas, resumir registros y preparar iconos y LiveArea |
@@ -119,7 +121,7 @@ Con CMake y Ninja. PC: `cmake -S motor -B build/pc -G Ninja`. Vita: el mismo com
 - *The Aquatic Adventure of the Last Human*: YCJY Games.
 - [VitaSDK](https://vitasdk.org) y [vitaGL](https://github.com/Rinnegatamante/vitaGL).
 - [stb_image y stb_truetype](https://github.com/nothings/stb) (Sean Barrett) y SDL2 (solo en la versión de PC).
-- Letras del menú TRUCOS: Google Fonts, licencia SIL OFL (incluida en el VPK).
+- Letras del menú MODS: Google Fonts, licencia SIL OFL (incluida en el VPK).
 
 ### Documentación
 
@@ -168,6 +170,8 @@ App ID 401360, build 1379671 (the title screen says v1.1.22B). `CONVERTIR.bat` c
 2. With the game installed on Steam, double-click `CONVERTIR.bat`. It does not download the game or send anything. Everything ends up in `work/para_la_vita`.
 3. With VitaShell, copy the `data` folder to the root of `ux0:` (merge folders; the data goes to `ux0:data/aquatic/`), install `AquaticVita.vpk` and open **Aquatic Adventure**.
 
+**Without a PC (next version):** copy your `TheAquaticAdventureOfTheLastHuman.exe` from the Steam folder to `ux0:data/aquatic/`, install the VPK and open it. The console extracts the files from the `.exe` and converts them on first boot (about 5 minutes; do not close the app). Afterwards you can delete the `.exe` from the Vita. About 400 MB free are needed during the conversion.
+
 The first boot takes about 10 seconds. The console translates the game code while you play. For better speed, `CONVERTIR.bat -Rapido` translates and compiles it on the PC: it needs [VitaSDK](https://vitasdk.org) and MSYS2 (gcc, cmake and ninja), takes about 10-15 minutes, and that VPK is for you only.
 
 The converter's messages are in Spanish.
@@ -181,14 +185,14 @@ The converter's messages are in Spanish.
 | R | Fire (hold to charge) |
 | D-pad left / right | Switch weapon |
 | Cross | Save, read, close messages |
-| SELECT + L + R | TRUCOS (cheats) menu |
+| SELECT + L + R | MODS menu (game font only) |
 
 ### Features
 
 - **The full game** from the original data: all 2341 code entries run and none of the functions it uses is missing.
 - **Spanish** in the language menu, besides English and German. The translation is not in the repository.
 - **All 21 Steam achievements**, with a pop-up and a screen in the main and pause menus.
-- **TRUCOS menu** (SELECT + L + R, also on the title screen): god mode, all weapons, warp to any boss or room, and change the game font.
+- **MODS menu** (SELECT + L + R, also on the title screen): change the game font. No cheats: no god mode, no weapons, no warping.
 - Save backup on every boot, in `save/respaldo`.
 
 ### Measured performance on the Vita

@@ -40,6 +40,12 @@ std::string gDir; bool gDios = false, gArmas = false, gAbierto = false, gSuelta 
 std::vector<int> gSalas; int gDestino = -1, gDx = 0, gDy = 0, gLlegada = 0; std::string gAviso; int gAvisoT = 0;
 int gTurno = -1, gDura = 0, gDesde = 0; std::vector<int> gCola; size_t gMaxPart = 0;
 enum { T_DIOS, T_ARMAS, T_JEFE, T_SALA, T_LETRA, T_CERRAR, T_N };
+#ifdef VS_PUBLICO
+constexpr bool kTrucos = false;   // version publicada: menu MODS con la letra del juego y nada mas (sin modo dios, armas, saltos ni pruebas por archivo)
+#else
+constexpr bool kTrucos = true;
+#endif
+bool activo(int k) { return kTrucos || k == T_LETRA || k == T_CERRAR; }
 
 int var(Game& g, const char* n) { for (size_t k = 0; k < g.d.varNames.size(); k++) if (g.d.varNames[k] == n) return (int)k; return -1; }
 int obj(Game& g, const char* n) { auto it = g.d.objByName.find(n); return it == g.d.objByName.end() ? -1 : it->second; }
@@ -94,12 +100,12 @@ void dibuja(Game& g) {
     if (gAbierto) {
         float x0 = W * 0.5f - 450, y0 = H * 0.5f - 255, x1 = W * 0.5f + 450, y1 = H * 0.5f + 255;
         overlayRect(0, 0, (float)W, (float)H, 0, 0.45f); overlayRect(x0, y0, x1, y1, 0x201010, 0.94f); overlayRect(x0, y0, x1, y0 + 3, 0x00CCFF, 1);
-        overlayText(g, x0 + 28, y0 + 12, "TRUCOS", 0.95, 0x00CCFF, 1);
+        overlayText(g, x0 + 28, y0 + 12, kTrucos ? "TRUCOS" : "MODS", 0.95, 0x00CCFF, 1);
         std::string s = gSalas.empty() ? "-" : g.d.rooms[gSalas[gS]].name.substr(5); std::replace(s.begin(), s.end(), '_', ' ');
         std::string t[T_N] = {std::string("Modo dios: ") + (gDios ? "SI" : "NO"), std::string("Todas las armas: ") + (gArmas ? "SI" : "NO"), std::string("Ir al jefe: < ") + kJefes[gJ].nombre + " >",
                               "Ir a sala: < " + s + " >  " + std::to_string(gS + 1) + "/" + std::to_string(gSalas.size()), std::string("Letra del juego: < ") + letraNombre(gMods.font) + " >", "Cerrar"};
-        for (int k = 0; k < T_N; k++) { float y = y0 + 82 + k * 60; if (k == gSel) overlayRect(x0 + 12, y - 4, x1 - 12, y + 52, 0x604020, 0.95f); overlayText(g, x0 + 30, y, t[k], 0.82, k == gSel ? 0x00E0FF : 0xFFFFFF, 1); }
-        overlayText(g, x0 + 28, y1 - 48, "\x11 elegir   \x1B \x1C cambiar   \x15 \x16 de 10 en 10   \x12 cerrar", 0.62, 0xB0B0B0, 1);
+        for (int k = 0, fila = 0; k < T_N; k++) { if (!activo(k)) continue; float y = y0 + 82 + fila++ * 60; if (k == gSel) overlayRect(x0 + 12, y - 4, x1 - 12, y + 52, 0x604020, 0.95f); overlayText(g, x0 + 30, y, t[k], 0.82, k == gSel ? 0x00E0FF : 0xFFFFFF, 1); }
+        overlayText(g, x0 + 28, y1 - 48, kTrucos ? "\x11 elegir   \x1B \x1C cambiar   \x15 \x16 de 10 en 10   \x12 cerrar" : "\x11 elegir   \x1B \x1C cambiar   \x12 cerrar", 0.62, 0xB0B0B0, 1);
     } else if (gAvisoT > 0) { overlayRect(0, H - 50.f, (float)W, (float)H, 0, 0.7f); overlayText(g, 16, H - 46.0, gAviso, 0.7, 0xFFFFFF, 1); }
 }
 } // namespace
@@ -113,13 +119,14 @@ static bool veto(Game& g, int dueno, int con) {   // lo que mata de un toque al 
 void trucosInit(Game& g, const std::string& dir) {
     gChoqueVeto = veto;
     gDir = dir; gOverlayHook = dibuja; int a = 0, b = 0;
-    if (FILE* f = std::fopen((dir + "/trucos.ini").c_str(), "r")) { if (std::fscanf(f, "dios=%d armas=%d", &a, &b) == 2) { gDios = a; gArmas = b; } std::fclose(f); }
+    if (!kTrucos) gSel = T_LETRA;
+    if (kTrucos) if (FILE* f = std::fopen((dir + "/trucos.ini").c_str(), "r")) { if (std::fscanf(f, "dios=%d armas=%d", &a, &b) == 2) { gDios = a; gArmas = b; } std::fclose(f); }
     static const char* no[] = {"room_title", "room_start", "room_pause", "room_gamma", "room_space", "room_boss_gallery", "room_ending_old"};
     for (size_t r = 0; r < g.d.rooms.size(); r++) {
         const std::string& n = g.d.rooms[r].name; if (n.compare(0, 5, "room_") || n.find("bossrush") != std::string::npos || n == "room_boss_rush_hub") continue;
         if (std::none_of(std::begin(no), std::end(no), [&](const char* k) { return n == k; })) gSalas.push_back((int)r);
     }
-    if (FILE* f = std::fopen((dir + "/jefes.txt").c_str(), "r")) {
+    if (kTrucos) if (FILE* f = std::fopen((dir + "/jefes.txt").c_str(), "r")) {
         char w[64]; if (std::fscanf(f, "%d", &gDura) == 1 && gDura > 0) {
             while (std::fscanf(f, "%63s", w) == 1) if (!std::strcmp(w, "salas")) { for (int k = 0; k < (int)gSalas.size(); k++) gCola.push_back(1000 + k); } else for (int k = 0; k < kNJ; k++) if (!std::strcmp(w, kJefes[k].id)) gCola.push_back(k);
             if (gCola.empty()) for (int k = 0; k < kNJ; k++) gCola.push_back(k);
@@ -139,8 +146,8 @@ bool trucosMando(Game& g, uint32_t b) {
     if (b & 15) gRep++; else gRep = 0;
     if (gRep > 24 && gRep % 5 == 0) pr |= b & 12;
     if (gVeLogros) { if (!logrosMando(g, pr)) { gVeLogros = gAbierto = false; gSuelta = true; } return true; }
-    if (pr & 1) gSel = (gSel + T_N - 1) % T_N;
-    if (pr & 2) gSel = (gSel + 1) % T_N;
+    if (pr & 1) do gSel = (gSel + T_N - 1) % T_N; while (!activo(gSel));
+    if (pr & 2) do gSel = (gSel + 1) % T_N; while (!activo(gSel));
     int d = (pr & 8 ? 1 : 0) - (pr & 4 ? 1 : 0) + (gSel == T_SALA ? (pr & 256 ? 10 : 0) - (pr & 128 ? 10 : 0) : 0), ns = (int)gSalas.size();
     if (d && gSel == T_JEFE) gJ = ((gJ + d) % kNJ + kNJ) % kNJ;
     if (d && gSel == T_SALA && ns) gS = ((gS + d) % ns + ns) % ns;

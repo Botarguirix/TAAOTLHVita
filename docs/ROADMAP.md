@@ -102,6 +102,7 @@ Terminado cuando cada combate se juega de principio a fin en la Vita: ataques, m
 | 6.4 | Revisión de privacidad y licencias; primer commit y repositorio. Faltan la licencia y un README completo | 🔧 👤 |
 | 6.5 | Publicar solo el código: nada del juego va incluido. Release v1.0.0 (8-12) | ✅ |
 | 6.6 | VPK público solo con el motor y `CONVERTIR.bat` (prepara los datos desde la copia de Steam; `-Rapido` traduce el código en el PC). Conversión idéntica a la nuestra; en la Vita (8-12), 8 jefes de 35 s: de 58,7 a 60 fps de media sin la carga, peor segundo 45; `save/vaot_arm` no mejora los fps. Publicado en el release v1.0.0 | ✅ |
+| 6.7 | Sin PC: la consola saca `data.win` y los `.ogg` del `.exe` de Steam (CAB con LZX, `motor/src/cab.cpp`) y los convierte al primer arranque, como Momodora 1.2.0 y FTL. En PC, los 48 archivos salen idénticos byte a byte a los de `expand.exe` (6 s). **En la Vita (15-12, .63): del `.exe` al título en 5 min 8 s** (sacar los archivos, unos 2 min; convertir, unos 3 min). Los 364 archivos resultantes, del mismo tamaño que los del PC; `game.vsd` y `paths.bin`, idénticos byte a byte. Repetido el 15-12 con el VPK 1.0.1 definitivo: 5 min, mismos archivos. LiveArea con imágenes modificadas del usuario. Menú MODS sin trucos en el VPK público (solo la letra; sin modo dios, armas, saltos ni archivos de prueba que den ventajas): visto en la Vita | ✅ |
 
 ### Logros
 

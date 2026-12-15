@@ -19,6 +19,9 @@ option(VS_RAPIDO "Con VS_PUBLICO: anade el codigo traducido en este PC (CONVERTI
 if(VS_PUBLICO AND NOT VS_RAPIDO)
     set(VS_AOT OFF)
 endif()
+if(VS_PUBLICO)
+    add_compile_definitions(VS_PUBLICO)   # sin trucos: solo el menu MODS (letra del juego)
+endif()
 set(AOT_SRC "")
 if(VS_AOT AND EXISTS ${AOT_DIR}/aot_table.cpp)
     file(GLOB AOT_SRC ${AOT_DIR}/aot_*.cpp)
@@ -38,7 +41,7 @@ set(CORE_SRC
     src/vsd.cpp src/vm.cpp src/runtime.cpp
     src/fn_core.cpp src/fn_draw.cpp src/fn_audio.cpp src/particles.cpp
     src/gfx.cpp src/audio.cpp src/bgio.cpp
-    src/convert.cpp src/convert_vsd.cpp src/stbimpl.cpp src/debugtour.cpp src/lang.cpp src/bossrush.cpp src/logros.cpp src/logros_aqua.cpp src/vaot.cpp
+    src/convert.cpp src/convert_vsd.cpp src/cab.cpp src/stbimpl.cpp src/debugtour.cpp src/lang.cpp src/bossrush.cpp src/logros.cpp src/logros_aqua.cpp src/vaot.cpp
     src/yyc_nulo.cpp src/fn_momo.cpp src/fn_aqua.cpp src/trucos_aqua.cpp)
 
 # Scripts del juego reescritos a mano (derivados del juego: no van en git). Sin ellos se usan los traducidos, mas lentos
@@ -54,7 +57,7 @@ if(NOT VITA)
     add_executable(vsdinfo src/vsd.cpp tools/vsdinfo.cpp)
     add_executable(vsaot src/vsd.cpp tools/vsaot.cpp)
     target_include_directories(vsaot PRIVATE src)
-    add_executable(vsconv src/convert.cpp src/convert_vsd.cpp src/stbimpl.cpp tools/vsconv.cpp)
+    add_executable(vsconv src/convert.cpp src/convert_vsd.cpp src/cab.cpp src/stbimpl.cpp tools/vsconv.cpp)
     target_include_directories(vsconv PRIVATE src)
     target_link_libraries(vsconv PRIVATE z)
     if(WIN32)   # para repartirlo suelto: sin DLL de MSYS2

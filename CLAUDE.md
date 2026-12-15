@@ -12,7 +12,7 @@ Hablar en español. Leer primero `docs/ROADMAP.md`; medidas en `VIABILIDAD_AQUAT
 - Sin IP, correo ni datos personales en ningún fichero. Antes de subir algo: revisión de privacidad de `_VitaComun/guias/ESTRUCTURA_REPOS.md` (sección 6).
 
 ## Vita
-- Solo con `~/wsl-agent-momodora41.sh` (en WSL; la dirección está en su configuración). Nunca la otra consola.
+- Solo con `~/wsl-agent-momodora63.sh` (en WSL; la consola de Aquatic, antes con `momodora41`; indicado por el usuario el 15-12). Nunca otra consola.
 - Antes de usarla: `app running` debe dar `"entries":[]`. Avisar al usuario de que no abra juegos y decirle cuándo queda libre.
 - `work/pasada.sh ETIQUETA SEGUNDOS instalar|eboot|no archivo:nombre...` (desde WSL): sube, abre, captura, cierra y baja el registro a `work/vita/ETIQUETA`. No editarlo durante una pasada.
 - Al terminar las pruebas, renombrar en `ux0:data/aquatic/save` los ficheros de prueba (warp.txt, jefes.txt, nodrawskip, perfverbose, savedata.ini de prueba). Nunca pisar una partida del usuario.

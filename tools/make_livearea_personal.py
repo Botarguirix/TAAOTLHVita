@@ -8,7 +8,8 @@ import os
 from PIL import Image, ImageChops
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ORIGEN, SALIDA = os.path.join(RAIZ, "work", "livearea"), os.path.join(RAIZ, "motor", "vita", "sce_sys_personal")
+ORIGEN = os.path.join(RAIZ, "work", "livearea", "nuevas")
+SALIDA = os.path.join(RAIZ, *(["motor", "vita", "sce_sys"] if "--publica" in __import__("sys").argv else ["motor", "vita", "sce_sys_personal"]))   # --publica: las mismas imagenes para el VPK publico
 
 
 def hacer(origen, destino, tam, recorte=None):
@@ -34,6 +35,6 @@ def hacer(origen, destino, tam, recorte=None):
 
 
 hacer("icono.png", "icon0.png", (128, 128))
-hacer("submarino.png", "pic0.png", (960, 544))
-hacer("fondo.png", "livearea/contents/bg.png", (840, 500), (4, 0, 938, 544))
-hacer("logo.jpg", "livearea/contents/startup.png", (280, 158), (170, 95, 1110, 625))
+hacer("carga.png", "pic0.png", (960, 544))
+hacer("fondo.png", "livearea/contents/bg.png", (840, 500), (23, 0, 937, 544))
+hacer("inicio.png", "livearea/contents/startup.png", (280, 158), (350, 215, 620, 367))

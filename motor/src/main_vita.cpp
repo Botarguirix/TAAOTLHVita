@@ -27,6 +27,7 @@
 #include "sysmutex.h"
 #include <pthread.h>
 #include "convert.h"
+#include "cab.h"
 #include "runtime.h"
 namespace vs { void trucosInit(Game& g, const std::string& dir); bool trucosMando(Game& g, uint32_t b); void trucosPaso(Game& g); void trucosPiloto(Game& g); }   // trucos_aqua.cpp
 namespace vs { void guionMando(Game& g, const std::string& dir); }   // fn_aqua.cpp
@@ -138,6 +139,33 @@ static bool runJob(const char* kTitle, std::function<bool(const vs::ConvertProgr
 static bool runConversion(const std::string& root, const std::string& gameDir, std::string& err) {
     return runJob("Preparando los datos del juego a partir de tus archivos de Steam.\nSolo se hace la primera vez; puede tardar unos minutos.\nNo cierres la aplicacion.",
                   [root, gameDir](const vs::ConvertProgress& p, std::string& e) { return vs::convertGame(gameDir + "/data.win", gameDir, root, p, e); }, err);
+}
+
+// VPK publico sin datos: si el usuario copio el .exe de Steam a ux0:data/aquatic, la consola saca de el data.win y los .ogg
+// (CAB con LZX, cab.cpp) y los convierte. Asi no hace falta CONVERTIR.bat en el PC.
+static const char* kExeSteam = "TheAquaticAdventureOfTheLastHuman.exe";
+static bool existe(const std::string& p) { SceIoStat st; return sceIoGetstat(p.c_str(), &st) >= 0; }
+static bool prepararDatos(const std::string& root, const std::string& dataDir, const std::string& gameDir, std::string& err) {
+    bool sinDatos = !existe(dataDir + "/game.vsd"), aMedias = existe(dataDir + "/convirtiendo");
+    if (!sinDatos && !aMedias) return true;
+    std::string exe;
+    for (const std::string& p : {root + "/" + kExeSteam, gameDir + "/" + kExeSteam}) if (existe(p)) { exe = p; break; }
+    bool winPropio = false;
+    if (!existe(gameDir + "/data.win") || existe(gameDir + "/extrayendo")) {
+        if (exe.empty()) return true;   // nada que convertir: el aviso de siempre
+        sceIoMkdir(gameDir.c_str(), 0777);
+        if (FILE* m = std::fopen((gameDir + "/extrayendo").c_str(), "wb")) { std::fputs("1", m); std::fclose(m); }
+        auto quiero = [](const std::string& n) { return n == "data.win" || (n.size() > 4 && n.compare(n.size() - 4, 4, ".ogg") == 0); };
+        if (!runJob("Preparando el juego desde tu copia de Steam (1/2)\nSolo la primera vez. No cierres la aplicacion.",
+                    [exe, gameDir, quiero](const vs::ConvertProgress& p, std::string& e) { return vs::extractCab(exe, gameDir, quiero, p, e); }, err)) return false;
+        sceIoRemove((gameDir + "/extrayendo").c_str());
+        winPropio = true;
+    } else winPropio = !exe.empty();   // data.win sacado antes por la consola (el .exe sigue ahi para repetirlo)
+    if (!runJob("Preparando el juego desde tu copia de Steam (2/2)\nSolo la primera vez. No cierres la aplicacion.",
+                [root, gameDir](const vs::ConvertProgress& p, std::string& e) { return vs::convertGame(gameDir + "/data.win", gameDir, root, p, e); }, err)) return false;
+    if (winPropio) sceIoRemove((gameDir + "/data.win").c_str());   // 124 MB que ya no hacen falta: se vuelve a sacar del .exe si se necesita
+    vs::logf("[datos] preparados en la consola desde %s\n", exe.empty() ? "data.win" : exe.c_str());
+    return true;
 }
 
 namespace vs { extern bool gProfPhaseOnly; extern bool gProfLight; }
@@ -367,9 +395,13 @@ int main(int, char**) {
         // los tamanos de textura y luego Game::init lo volvia a leer: ~8 s de mas en el arranque)
         GameData& tmp = game.d;
         vs::gVsdClock = []() { return sceKernelGetProcessTimeWide() / 1000.0; };
+        if (dataDir != "app0:vsdata" && !prepararDatos(root, dataDir, gameDir, err)) {
+            showError("No se pudieron preparar los datos del juego.\n\n(" + err + ")\n\nRevisa que el .exe sea el de Steam (build 1379671)\ny que queden unos 400 MB libres.");
+            sceKernelExitProcess(0); return 0;
+        }
         bootMark("leyendo game.vsd");
         if (!tmp.load(dataDir + "/game.vsd", err)) {
-            showError("No se encuentran los datos del juego.\n\nEjecuta CONVERTIR.bat en tu PC con tu copia de Steam\ny copia la carpeta data a ux0:\n\n(" + err + ")");
+            showError("No se encuentran los datos del juego.\n\nCopia " + std::string(kExeSteam) + "\n(de tu carpeta de Steam) a ux0:data/aquatic/\no ejecuta CONVERTIR.bat en tu PC.\n\n(" + err + ")");
             sceKernelExitProcess(0); return 0;
         }
         // texturas DXT (.vdx): ~190 MB todas; el resto de la memoria de vitaGL queda para buffers
@@ -413,7 +445,11 @@ int main(int, char**) {
     // Opcional "SALA FRAMES DESTINO X Y": 30 frames despues de llegar a DESTINO pone al jugador en (X, Y) (23-11: subir al tren)
     struct Warp { std::string from; int delay; std::string to; double x = -1, y = -1; int posAt = -1; };
     std::vector<Warp> warps;
+#ifdef VS_PUBLICO
+    if (FILE* wf = (FILE*)nullptr) {   // version publicada: sin saltos de sala por archivo
+#else
     if (FILE* wf = std::fopen((saveDir + "/warp.txt").c_str(), "r")) {
+#endif
         char line[512];
         while (std::fgets(line, sizeof line, wf)) {
             char a[128], c[128]; int dl; double x, y;
